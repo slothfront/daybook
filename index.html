@@ -142,14 +142,15 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .mon{padding:8px 8px 10px}
 .mgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:1px solid var(--hair)}
 .mgrid .wd{text-align:center;font-size:11px;color:var(--mu);padding:6px 0;font-weight:700;border-bottom:1px solid var(--hair)}
-.mc{min-height:74px;padding:4px 2px 5px;text-align:left;display:flex;flex-direction:column;gap:3px;border-bottom:1px solid var(--hair);overflow:hidden}
+.mc{min-height:124px;padding:4px 2px 5px;text-align:left;display:flex;flex-direction:column;gap:3px;border-bottom:1px solid var(--hair);overflow:hidden}
 .mc .n{font-size:13px;font-weight:700;display:flex;align-items:center;gap:2px;padding-left:2px}
 .mc .n>span{min-width:22px;height:22px;border-radius:11px;display:inline-grid;place-items:center}
 .mc .n i{font-style:normal;font-size:8.5px;font-weight:700;color:var(--ac)}
 .mc.out{opacity:.35}.mc.we .n>span{color:var(--mu)}
 .mc.tod .n>span{background:var(--ac);color:#fff}
-.ml{display:block;font-size:9.5px;line-height:1.25;padding:0 2px 0 4px;border-left:3px solid;white-space:nowrap;overflow:hidden;text-overflow:clip;background:none!important;color:var(--tx)!important}
+.ml{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;font-size:9.5px;line-height:1.3;padding:0 2px 0 4px;border-left:3px solid;overflow:hidden;word-break:break-all;background:none!important;color:var(--tx)!important}
 .ml.c-l{border-color:var(--ac)}.ml.c-s{border-color:#8FA8FF}.ml.c-c{border-color:#E0C200}.ml.c-p{border-color:var(--tx)}
+.ml b{font-weight:700;color:var(--ac);margin-right:1px;font-size:8.5px}.ml i{font-style:normal;color:var(--mu);margin-left:1px}
 .mc .mo{font-size:9.5px;color:var(--mu);padding-left:4px;font-weight:700}
 .mnote{margin:8px 18px 0;font-size:11px;color:var(--mu);line-height:1.6}
 @media (prefers-reduced-motion:no-preference){.ck.on{animation:pop .25s ease-out}@keyframes pop{50%{transform:scale(1.15)}}}
@@ -381,13 +382,16 @@ function month() {
   const days = daysFor(start, n);
   const cells = Array.from({ length: n }, (_, i) => {
     const k = addD(start, i), d = days && days[i], dw = i % 7;
-    // 升に出すのは2つまで：授業と毎日の部活（練習・休み・トレーニング）は升に出さず、窓で見る（本人「月表示ごちゃごちゃして見にくい」）
-    const es = d ? d.events.filter((e) => inCal(e) && e.cal !== 'lesson' && !/^🏐\s*(練習|休み|トレーニング)/.test(e.title)) : [];
-    const shown = es.slice(0, 2).map((e) => `<span class="ml ${CAL_CLS[e.cal] || ''}">${esc(e.title.replace(/^[\u{1F300}-\u{1FAFF}\u2600-\u27BF]\uFE0F?\s*/u, ''))}</span>`).join('');
-    const more = es.length > 2 ? `<span class="mo">+${es.length - 2}</span>` : '';
+    // 升に出さないもの（窓で見る）：授業・毎日の部活・日課の印で分かる学校の予定（考査・答案・常漢・短縮。本人「授業とか考査とか一つ一つ書く必要ない」）
+    // 何日も続く予定は、始まる日と週の頭（月曜）にだけ出す
+    const es = d ? d.events.filter((e) => inCal(e) && e.cal !== 'lesson' && !/^🏐\s*(練習|休み|トレーニング)/.test(e.title)
+      && !(e.cal === 'school' && (!e.all || /考査|答案(指導|返却)|常漢|短縮/.test(e.title)))   // 学校の時刻つき（SHR・会議など）も窓で
+      && !(e.range && k !== e.range.from && dw !== 0)) : [];
+    const shown = es.slice(0, 5).map((e) => `<span class="ml ${CAL_CLS[e.cal] || ''}">${esc(e.title.replace(/^[\u{1F300}-\u{1FAFF}\u2600-\u27BF]\uFE0F?\s*/u, ''))}${e.range && e.range.to > k ? '<i>→</i>' : ''}</span>`).join('');
+    const more = es.length > 5 ? `<span class="mo">+${es.length - 5}</span>` : '';
     return `<button class="mc ${k.slice(0, 7) !== mon ? 'out' : ''} ${dw >= 5 ? 'we' : ''} ${k === tk ? 'tod' : ''}" data-mday="${k}" aria-label="${md(k)}（${wd(k)}）${es.length ? ' 予定' + es.length + '件' : ''}"><span class="n"><span>${Number(k.slice(8))}</span>${planTag(d)}</span>${shown}${more}</button>`;
   }).join('');
-  return nav + `<section class="card mon"><div class="mgrid">${'月火水木金土日'.split('').map((w) => `<div class="wd">${w}</div>`).join('')}${cells}</div>${days ? '' : '<div class="empty">読んでいます…</div>'}</section>` + `<p class="mnote">升には授業と毎日の部活（練習・休み）を出していません。升を押すとその日の予定が全部出ます。</p>`;
+  return nav + `<section class="card mon"><div class="mgrid">${'月火水木金土日'.split('').map((w) => `<div class="wd">${w}</div>`).join('')}${cells}</div>${days ? '' : '<div class="empty">読んでいます…</div>'}</section>` + `<p class="mnote">升には授業・毎日の部活・学校の時刻つきの予定（SHR・会議など）・考査や答案返却などの日課の予定を出していません（日課は日付の横の印で分かります）。何日も続く予定は始まる日と週の頭にだけ出します。升を押すとその日の予定が全部出ます。</p>`;
 }
 
 // ===== 描く =====
