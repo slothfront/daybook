@@ -60,6 +60,10 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .b2 span{font-size:14px;font-weight:700;line-height:1.35}.b2 small{display:block;font-size:11.5px;font-weight:500;color:var(--mu)}
 .b2.me{border-color:var(--ac)}.b2.me b{background:var(--ac);color:#fff}
 .per div s{display:block;text-decoration:none;font-size:9.5px;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 2px}.per .cur s{color:#DCE5FF}
+.nkmini{padding:0}.nkmini button{display:flex;align-items:baseline;gap:10px;width:100%;padding:12px 16px;text-align:left}
+.nkmini span{font-size:12.5px;font-weight:600;color:var(--mu)}.nkmini b{font-size:17px}
+.nkmini small{flex:1;font-size:12px;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nkmini i{font-style:normal;font-size:11px;font-weight:600;color:var(--ac);background:var(--soft);padding:3px 9px;border-radius:20px}
 .hint{display:block;width:100%;text-align:center;font-size:11px;color:var(--mu);margin-top:8px;padding:4px 0}
 /* 予定 */
 .ev{display:grid;grid-template-columns:48px 1fr;gap:10px;padding:8px 16px}
@@ -442,6 +446,8 @@ function nikkaCard() {
   if (dow === 0 || dow === 6 || m < min(set.from) || m > min(set.to)) return '';
   const st = nikkaState(key, now); if (!st) return '';
   const p = planOf(key), mine = myLessons(key), its = st.items;
+  const after = st.cur < 0 && st.next < 0;   // 放課後は小さくたたむ（本人 2026-12-08「放課後は日課のゾーン小さくたたみたい」）
+  if (after && !S.nkOpen) return `<section class="card nkmini"><button data-nkopen aria-expanded="false"><span>日課</span><b>放課後</b><small>${PLANS[st.plan].name}${p.manual ? '（手で選んだ）' : ''}・${its[its.length - 1][0]} ${its[its.length - 1][2]} まで</small><i>開く</i></button></section>`;
   let big, span, rest = '', prog = 0;
   if (st.cur >= 0) { const it = its[st.cur]; big = it[0]; span = `${it[1]}–${it[2]}`; rest = `あと${min(it[2]) - m}分`; prog = (m - min(it[1])) / (min(it[2]) - min(it[1])) * 100; }
   else if (st.next >= 0) { const it = its[st.next]; big = st.next === 0 ? '始業前' : '休み時間'; span = `次は ${it[0]} ${it[1]}`; rest = `あと${min(it[1]) - m}分`; }
@@ -454,7 +460,7 @@ function nikkaCard() {
   return `<section class="card"><h2><span>日課</span><button class="chip" data-sheet="plan">${PLANS[st.plan].name}${p.manual ? '（手で選んだ）' : ''}・変える</button></h2>
   <div class="nk"><div class="now"><b>${big}</b><span>${span}</span>${rest ? `<em>${rest}</em>` : ''}</div><div class="prog"><i style="width:${Math.max(0, Math.min(100, prog))}%"></i></div>
   ${b2Line(key, st)}<div class="per">${chips}</div>${all}
-  <button class="hint" data-open>${S.open ? '閉じる' : '押すと時刻を全部'}</button></div></section>`;
+  <button class="hint" data-open>${S.open ? '閉じる' : '押すと時刻を全部'}</button>${after ? '<button class="hint" data-nkopen aria-expanded="true">たたむ</button>' : ''}</div></section>`;
 }
 function evRow(e, now, isToday) {
   if (e.task) return taskRow({ id: e.id, t: e.t, name: e.title, dueText: e.dueText, late: 0 });
@@ -569,6 +575,7 @@ function bind() {
   document.querySelectorAll('[data-task]').forEach((b) => b.onclick = () => openSheet('task', b.dataset.task));
   document.querySelectorAll('[data-undo]').forEach((b) => b.onclick = () => act({ action: 'undo', id: b.dataset.undo }));
   document.querySelectorAll('[data-sheet]').forEach((b) => b.onclick = () => openSheet(b.dataset.sheet));
+  document.querySelectorAll('[data-nkopen]').forEach((b) => b.onclick = () => { S.nkOpen = !S.nkOpen; render(); });
   document.querySelectorAll('[data-open]').forEach((b) => b.onclick = () => { S.open = !S.open; render(); });
   document.querySelectorAll('[data-view]').forEach((b) => b.onclick = () => { S.view = b.dataset.view; LS('view', S.view); render(); });
   document.querySelectorAll('[data-d3]').forEach((b) => b.onclick = () => { S.d3 = b.dataset.d3; render(); });
