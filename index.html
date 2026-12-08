@@ -152,6 +152,15 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .ml.c-l{border-color:var(--ac)}.ml.c-s{border-color:#8FA8FF}.ml.c-c{border-color:#E0C200}.ml.c-p{border-color:var(--tx)}
 .ml b{font-weight:700;color:var(--ac);margin-right:1px;font-size:8.5px}.ml i{font-style:normal;color:var(--mu);margin-left:1px}
 .mc .mo{font-size:9.5px;color:var(--mu);padding-left:4px;font-weight:700}
+.mc.off{background:#DFE6E2}.mc.sch{background:#fff}
+.mc .why{font-size:8.5px;font-weight:700;color:var(--mu);padding-left:3px;white-space:nowrap;overflow:hidden;text-overflow:clip}
+.mgrid{gap:0;background:var(--hair)}.mgrid .wd{background:#fff}.mgrid{column-gap:1px}
+.skey{display:flex;gap:10px;margin:10px 16px 0;font-size:11px;font-weight:700;align-items:center}
+.skey span{display:flex;align-items:center;gap:5px}.skey span:before{content:"";width:16px;height:12px;border-radius:3px;border:1px solid rgba(19,34,28,.25)}
+.skey .sch:before{background:#fff}.skey .off:before{background:#DFE6E2}
+.d3h.off:not(.tod){background:#DFE6E2}.d3h .tg{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.d3col.off{background-color:#E6ECE8}
+.dh .tag.off{color:var(--mu)}
 .mnote{margin:8px 18px 0;font-size:11px;color:var(--mu);line-height:1.6}
 @media (prefers-reduced-motion:no-preference){.ck.on{animation:pop .25s ease-out}@keyframes pop{50%{transform:scale(1.15)}}}
 </style>
@@ -338,6 +347,8 @@ function staleRanges() { Object.values(ranges).forEach((r) => r.at = 0); }
 function viewBar() {
   return `<div class="vbar" role="tablist" aria-label="表示">${[['list', 'リスト'], ['d3', '3日'], ['mon', '月']].map(([k, l]) => `<button role="tab" aria-selected="${S.view === k}" class="${S.view === k ? 'on' : ''}" data-view="${k}">${l}</button>`).join('')}</div>`;
 }
+// 学校がない日なら理由（土日は ''）、ある日は null（GAS v5 の off。古い控えは土日だけで決める）
+function offOf(d, k) { if (d && d.off !== undefined) return d.off; const w = new Date(k + 'T12:00:00+09:00').getUTCDay(); return w === 0 || w === 6 ? '' : null; }
 function planTag(d) { const p = d && d.nikka && d.nikka.plan; return TAG[p] ? `<i class="tg">${TAG[p]}</i>` : ''; }
 function evChip(e, date, i, plain) {
   const lab = e.task ? `${e.t || ''} ${e.title}` : e.all ? e.title : `${e.start} ${e.title}`;
@@ -355,7 +366,7 @@ function threeDay() {
   const H = 64; let h0 = 7, h1 = 21;   // 1時間＝64px（本人「もっと縦に伸ばして」）
   days.forEach((d) => d.events.filter((e) => inCal(e) && !e.all).forEach((e) => { h0 = Math.min(h0, Math.floor(min(e.start) / 60)); h1 = Math.max(h1, Math.ceil(Math.max(min(e.end), min(e.start) + 30) / 60)); }));
   h0 = Math.max(0, h0); h1 = Math.min(24, Math.max(h1, h0 + 1));
-  const heads = days.map((d) => `<button class="d3h ${d.date === tk ? 'tod' : ''}" data-mday="${d.date}"><small>${wd(d.date)}</small><b>${Number(d.date.slice(8))}</b>${planTag(d)}</button>`).join('');
+  const heads = days.map((d) => { const off = offOf(d, d.date); return `<button class="d3h ${d.date === tk ? 'tod' : ''} ${off !== null ? 'off' : ''}" data-mday="${d.date}"><small>${wd(d.date)}</small><b>${Number(d.date.slice(8))}</b>${off !== null ? `<i class="tg">${esc(off || '休み')}</i>` : planTag(d) || '<i class="tg">学校</i>'}</button>`; }).join('');
   const alls = days.map((d) => `<div class="d3all">${d.events.map((e, i) => inCal(e) && e.all ? evChip(e, d.date, i) : '').join('')}</div>`).join('');
   const cols = days.map((d) => {
     const timed = d.events.map((e, i) => ({ e, i })).filter((x) => inCal(x.e) && !x.e.all).map((x) => Object.assign(x, { s: min(x.e.start), t: Math.max(min(x.e.end), min(x.e.start) + 15) })).sort((a, b) => a.s - b.s || b.t - a.t);
@@ -367,7 +378,7 @@ function threeDay() {
       g.forEach((x) => { const top = (x.s - h0 * 60) / 60 * H, ht = Math.max(18, (x.t - x.s) / 60 * H - 2);
         html += `<button class="d3ev ${CAL_CLS[x.e.cal] || ''}" style="top:${top}px;height:${ht}px;left:calc(${x.lane * 100 / L}% + 1px);width:calc(${100 / L}% - 2px)" data-evd="${d.date}" data-evi="${x.i}"><b>${x.e.start}</b> ${esc(x.e.title)}</button>`; }); });
     const m = min(hm(now)), nl = d.date === tk && m >= h0 * 60 && m <= h1 * 60 ? `<i class="d3now" style="top:${(m - h0 * 60) / 60 * H}px"></i>` : '';
-    return `<div class="d3col ${d.date === tk ? 'tod' : ''}" style="height:${(h1 - h0) * H}px">${html}${nl}</div>`;
+    return `<div class="d3col ${d.date === tk ? 'tod' : ''} ${offOf(d, d.date) !== null ? 'off' : ''}" style="height:${(h1 - h0) * H}px">${html}${nl}</div>`;
   }).join('');
   const hrs = Array.from({ length: h1 - h0 }, (_, i) => `<span style="top:${i * H}px">${h0 + i}</span>`).join('');
   return nav + `<section class="card d3"><div class="d3grid"><div></div>${heads}<div class="d3lab">終日</div>${alls}<div class="d3hrs" style="height:${(h1 - h0) * H}px">${hrs}</div>${cols}</div></section>` + legend();
@@ -389,9 +400,11 @@ function month() {
       && !(e.range && k !== e.range.from && dw !== 0)) : [];
     const shown = es.slice(0, 5).map((e) => `<span class="ml ${CAL_CLS[e.cal] || ''}">${esc(e.title.replace(/^[\u{1F300}-\u{1FAFF}\u2600-\u27BF]\uFE0F?\s*/u, ''))}${e.range && e.range.to > k ? '<i>→</i>' : ''}</span>`).join('');
     const more = es.length > 5 ? `<span class="mo">+${es.length - 5}</span>` : '';
-    return `<button class="mc ${k.slice(0, 7) !== mon ? 'out' : ''} ${dw >= 5 ? 'we' : ''} ${k === tk ? 'tod' : ''}" data-mday="${k}" aria-label="${md(k)}（${wd(k)}）${es.length ? ' 予定' + es.length + '件' : ''}"><span class="n"><span>${Number(k.slice(8))}</span>${planTag(d)}</span>${shown}${more}</button>`;
+    const off = d ? offOf(d, k) : (dw >= 5 ? '' : null);
+    return `<button class="mc ${k.slice(0, 7) !== mon ? 'out' : ''} ${dw >= 5 ? 'we' : ''} ${off !== null ? 'off' : 'sch'} ${k === tk ? 'tod' : ''}" data-mday="${k}" aria-label="${md(k)}（${wd(k)}）${off !== null ? '学校なし' + (off ? '・' + off : '') : '学校あり'}${es.length ? ' 予定' + es.length + '件' : ''}"><span class="n"><span>${Number(k.slice(8))}</span>${planTag(d)}</span>${off ? `<span class="why">${esc(off)}</span>` : ''}${shown}${more}</button>`;
   }).join('');
-  return nav + `<section class="card mon"><div class="mgrid">${'月火水木金土日'.split('').map((w) => `<div class="wd">${w}</div>`).join('')}${cells}</div>${days ? '' : '<div class="empty">読んでいます…</div>'}</section>` + `<p class="mnote">升には授業・毎日の部活・学校の時刻つきの予定（SHR・会議など）・考査や答案返却などの日課の予定を出していません（日課は日付の横の印で分かります）。何日も続く予定は始まる日と週の頭にだけ出します。升を押すとその日の予定が全部出ます。</p>`;
+  const key = `<div class="skey"><span class="sch">学校あり</span><span class="off">学校なし（土日・祝日・休業）</span></div>`;
+  return nav + key + `<section class="card mon"><div class="mgrid">${'月火水木金土日'.split('').map((w) => `<div class="wd">${w}</div>`).join('')}${cells}</div>${days ? '' : '<div class="empty">読んでいます…</div>'}</section>` + `<p class="mnote">灰色の日は学校（授業）がない日です。春休み・夏休みなどは日付が分かりしだい足します。升には授業・毎日の部活・学校の時刻つきの予定（SHR・会議など）・考査や答案返却などの日課の予定を出していません（日課は日付の横の印で分かります）。何日も続く予定は始まる日と週の頭にだけ出します。升を押すとその日の予定が全部出ます。</p>`;
 }
 
 // ===== 描く =====
@@ -462,7 +475,7 @@ function today() {
   const tl = data.tasks.slice(0, 5).map(taskRow).join('');
   const later = data.days.filter((d) => d.date > key).map((d, i) => {
     const es = d.events.filter(visible);
-    return `<div class="dh" id="d-${d.date}"><b>${i === 0 ? '明日' : md(d.date)}</b>${i === 0 ? md(d.date) + ' ' : ''}${wd(d.date)}曜日${d.nikka && d.nikka.plan && d.nikka.plan !== 'normal' && d.nikka.plan !== 'none' ? `<span class="tag">${PLANS[d.nikka.plan].name}</span>` : ''}</div>
+    return `<div class="dh" id="d-${d.date}"><b>${i === 0 ? '明日' : md(d.date)}</b>${i === 0 ? md(d.date) + ' ' : ''}${wd(d.date)}曜日${d.nikka && d.nikka.plan && d.nikka.plan !== 'normal' && d.nikka.plan !== 'none' ? `<span class="tag">${PLANS[d.nikka.plan].name}</span>` : ''}${offOf(d, d.date) ? `<span class="tag off">${esc(offOf(d, d.date))}</span>` : ''}</div>
     <section class="card" style="margin-top:0">${es.length ? es.map((e) => evRow(e, now, false)).join('') : '<div class="empty">予定はありません</div>'}</section>`;
   }).join('');
   const late = data.tasks.filter((t) => t.late > 0).length;
