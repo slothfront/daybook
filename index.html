@@ -399,16 +399,16 @@ function month() {
     const k = addD(start, i), d = days && days[i], dw = i % 7;
     // 升に出さないもの（窓で見る）：授業・毎日の部活・日課の印で分かる学校の予定（考査・答案・常漢・短縮。本人「授業とか考査とか一つ一つ書く必要ない」）
     // 何日も続く予定は、始まる日と週の頭（月曜）にだけ出す
-    const es = d ? d.events.filter((e) => inCal(e) && e.cal !== 'lesson' && !/^🏐\s*(練習|休み|トレーニング)/.test(e.title)
+    const off = d ? offOf(d, k) : (dw >= 5 ? '' : null);
+    const es = d ? d.events.filter((e) => inCal(e) && e.cal !== 'lesson' && !(off === null && /^🏐\s*(練習|休み|トレーニング)/.test(e.title))   // 毎日の部活は学校のある日だけ升に出さない（学校のない日は出す＝本人 2026-12-08）
       && !(e.cal === 'school' && (!e.all || /考査|答案(指導|返却)|常漢|短縮/.test(e.title)))   // 学校の時刻つき（SHR・会議など）も窓で
       && !(e.range && k !== e.range.from && dw !== 0)) : [];
-    const shown = es.slice(0, 5).map((e) => `<span class="ml ${CAL_CLS[e.cal] || ''}">${esc(e.title.replace(/^[\u{1F300}-\u{1FAFF}\u2600-\u27BF]\uFE0F?\s*/u, ''))}${e.range && e.range.to > k ? '<i>→</i>' : ''}</span>`).join('');
+    const shown = es.slice(0, 5).map((e) => `<span class="ml ${CAL_CLS[e.cal] || ''}">${e.cal === 'club' && !e.all && off !== null ? `<b>${e.start}</b> ` : ''}${esc(e.title.replace(/^[\u{1F300}-\u{1FAFF}\u2600-\u27BF]\uFE0F?\s*/u, ''))}${e.range && e.range.to > k ? '<i>→</i>' : ''}</span>`).join('');
     const more = es.length > 5 ? `<span class="mo">+${es.length - 5}</span>` : '';
-    const off = d ? offOf(d, k) : (dw >= 5 ? '' : null);
     return `<button class="mc ${k.slice(0, 7) !== mon ? 'out' : ''} ${dw >= 5 ? 'we' : ''} ${off !== null ? 'off' : 'sch'} ${k === tk ? 'tod' : ''}" data-mday="${k}" aria-label="${md(k)}（${wd(k)}）${off !== null ? '学校なし' + (off ? '・' + off : '') : '学校あり'}${es.length ? ' 予定' + es.length + '件' : ''}"><span class="n"><span>${Number(k.slice(8))}</span>${planTag(d)}</span>${off ? `<span class="why">${esc(off)}</span>` : ''}${shown}${more}</button>`;
   }).join('');
   const key = `<div class="skey"><span class="sch">学校あり</span><span class="off">学校なし（土日・祝日・休業）</span></div>`;
-  return nav + key + `<section class="card mon"><div class="mgrid">${'月火水木金土日'.split('').map((w) => `<div class="wd">${w}</div>`).join('')}${cells}</div>${days ? '' : '<div class="empty">読んでいます…</div>'}</section>` + `<p class="mnote">灰色の日は学校（授業）がない日です。春休み・夏休みなどは日付が分かりしだい足します。升には授業・毎日の部活・学校の時刻つきの予定（SHR・会議など）・考査や答案返却などの日課の予定を出していません（日課は日付の横の印で分かります）。何日も続く予定は始まる日と週の頭にだけ出します。升を押すとその日の予定が全部出ます。</p>`;
+  return nav + key + `<section class="card mon"><div class="mgrid">${'月火水木金土日'.split('').map((w) => `<div class="wd">${w}</div>`).join('')}${cells}</div>${days ? '' : '<div class="empty">読んでいます…</div>'}</section>` + `<p class="mnote">灰色の日は学校（授業）がない日です。春休み・夏休みなどは日付が分かりしだい足します。升には授業・毎日の部活（学校のある日だけ）・学校の時刻つきの予定（SHR・会議など）・考査や答案返却などの日課の予定を出していません（日課は日付の横の印で分かります）。何日も続く予定は始まる日と週の頭にだけ出します。升を押すとその日の予定が全部出ます。</p>`;
 }
 
 // ===== 描く =====
