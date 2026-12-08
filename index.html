@@ -415,10 +415,17 @@ function month() {
 }
 
 // ===== 描く =====
+// 座らずに過ぎた瞑想の枠は出さない（終わって30分。カレンダーからは一炷のGASが消す・本人「実施しなかったらカレンダー自体から消して」2026-12-08）
+function dropMissedZen() {
+  const now = nowD(), k = ymd(now), m = min(hm(now));
+  const cut = (d) => { d.events = d.events.filter((e) => !(e.cal === 'zen' && !e.done && !e.all && (d.date < k || (d.date === k && min(e.end) + 30 <= m)))); };
+  data.days.forEach(cut); Object.values(ranges).forEach((r) => r.days.forEach(cut));
+}
 function render() {
   document.querySelectorAll('.tab button').forEach((b) => b.classList.toggle('on', b.dataset.tab === S.tab));
   const app = document.getElementById('app');
   if (!gas() || !LS('k')) { app.innerHTML = head() + setupCard(); bind(); return; }
+  if (data) dropMissedZen();
   if (!data) { app.innerHTML = head() + `<section class="card"><div class="empty">予定を読んでいます。電波のある所で一度開くと、次からは電波が無くても前回の分が出ます。</div></section>`; bind(); return; }
   app.innerHTML = head() + (S.tab === 'today' ? today() : S.tab === 'tasks' ? tasksTab() : settings());
   bind();
