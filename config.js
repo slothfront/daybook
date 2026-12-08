@@ -1,2 +1,1 @@
-// GASのウェブアプリのURL（…/exec）。合言葉は setup の実行ログに出る「アプリを開くURL」から一度開くとスマホに残る
-window.DAYBOOK_GAS = '';
+window.DAYBOOK_GAS = 'https://script.google.com/macros/s/AKfycbywwturWhtWhIwujtyDtMNEEqf_OUaNdjHWhYXB08R4G7J_EVOT--TokcaAq2RquWPO/exec';
