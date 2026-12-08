@@ -125,6 +125,8 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .c-l{background:var(--ac);color:#fff}.c-s{background:#DCE5FF;color:#1B3FB8}.c-c{background:var(--sun);color:#1A1A1A}
 .c-p{background:var(--tx);color:#fff}.c-sh{background:#fff;color:var(--mu);border:1px dashed #9AA8A1}.c-t{background:#fff;color:var(--tx);border:1.5px solid var(--tx)}
 .dn{opacity:.45;text-decoration:line-through}
+.c-z{background:#D4EEE5;color:#11634B}.c-z.zd{opacity:.5}.ml.c-z{border-color:#2E9B76}
+.ev .zt{display:inline-block;font-size:10px;font-weight:700;color:#11634B;background:#D4EEE5;border-radius:6px;padding:0 6px;margin-right:6px;vertical-align:1px}
 .legend{display:flex;flex-wrap:wrap;gap:6px;margin:10px 16px 0;font-size:10.5px}
 .legend span{padding:2px 7px;border-radius:6px}
 .d3{padding:6px 6px 10px}
@@ -192,7 +194,7 @@ const PLANS = {
   s45m: { name: '短縮45分（学びあり）', items: [['SHR','8:40','8:45'],['学び','8:45','8:55'],['1限','9:00','9:45'],['2限','9:55','10:40'],['3限','10:50','11:35'],['4限','11:45','12:30'],['昼休み','12:30','13:15'],['5限','13:15','14:00'],['6限','14:10','14:55'],['7限の枠','14:55','15:40'],['SHR','15:40','15:45']] },
   s40: { name: '短縮40分', items: [['SHR','8:40','8:45'],['学び','8:45','8:55'],['1限','9:00','9:40'],['2限','9:50','10:30'],['3限','10:40','11:20'],['4限','11:30','12:10'],['昼休み','12:10','12:55'],['5限','12:55','13:35'],['6限','13:45','14:25'],['7限','14:35','15:25'],['清掃','15:25','15:40'],['SHR','15:40','15:45']] },
 };
-const CAL_LABEL = { task: 'タスク', school: '学校', club: '部活', lesson: '授業', priv: 'プライベート', show: '番組' };
+const CAL_LABEL = { task: 'タスク', school: '学校', club: '部活', lesson: '授業', priv: 'プライベート', show: '番組', zen: '瞑想' };
 const WD = '日月火水木金土';
 
 // ===== 状態 =====
@@ -320,7 +322,7 @@ function b2Line(date, st) {   // いま2Bは何をしているか
 }
 
 // ===== 表示の切り替え（リスト・3日・月。2026-12-08 本人「月表示、３日間表示も追加して」） =====
-const CAL_CLS = { lesson: 'c-l', school: 'c-s', club: 'c-c', priv: 'c-p', show: 'c-sh', task: 'c-t' };
+const CAL_CLS = { lesson: 'c-l', school: 'c-s', club: 'c-c', priv: 'c-p', show: 'c-sh', task: 'c-t', zen: 'c-z' };
 const TAG = { exam: '考査', ret: '返却', jokan: '常漢', s45: '短縮', s45m: '短縮', s40: '短縮' };
 S.view = LS('view') || 'list'; S.d3 = null; S.mon = null;
 const ranges = LS('rng') || {};   // 「開始_日数」→ { at, days }（読んだ期間の控え）
@@ -360,7 +362,7 @@ function evChip(e, date, i, plain) {
   return `<button class="ec ${CAL_CLS[e.cal] || ''} ${e.doneMark ? 'dn' : ''}" data-evd="${date}" data-evi="${i}">${esc(lab)}</button>`;
 }
 function legend() {
-  return `<div class="legend">${['lesson', 'school', 'club', 'priv'].map((c) => `<span class="${CAL_CLS[c]}">${CAL_LABEL[c]}</span>`).join('')}</div>`;
+  return `<div class="legend">${['lesson', 'school', 'club', 'priv', 'zen'].map((c) => `<span class="${CAL_CLS[c]}">${CAL_LABEL[c]}</span>`).join('')}</div>`;
 }
 function threeDay() {
   const now = nowD(), tk = ymd(now), from = S.d3 || tk, last = addD(from, 2);
@@ -380,7 +382,7 @@ function threeDay() {
     groups.forEach((g) => { const lanes = []; g.forEach((x) => { let j = lanes.findIndex((t) => t <= x.s); if (j < 0) { j = lanes.length; lanes.push(0); } lanes[j] = x.t; x.lane = j; });
       const L = lanes.length;
       g.forEach((x) => { const top = (x.s - h0 * 60) / 60 * H, ht = Math.max(18, (x.t - x.s) / 60 * H - 2);
-        html += `<button class="d3ev ${CAL_CLS[x.e.cal] || ''}" style="top:${top}px;height:${ht}px;left:calc(${x.lane * 100 / L}% + 1px);width:calc(${100 / L}% - 2px)" data-evd="${d.date}" data-evi="${x.i}"><b>${x.e.start}</b> ${esc(x.e.title)}</button>`; }); });
+        html += `<button class="d3ev ${CAL_CLS[x.e.cal] || ''} ${x.e.done ? 'zd' : ''}" style="top:${top}px;height:${ht}px;left:calc(${x.lane * 100 / L}% + 1px);width:calc(${100 / L}% - 2px)" data-evd="${d.date}" data-evi="${x.i}"><b>${x.e.start}</b> ${esc(x.e.title)}</button>`; }); });
     const m = min(hm(now)), nl = d.date === tk && m >= h0 * 60 && m <= h1 * 60 ? `<i class="d3now" style="top:${(m - h0 * 60) / 60 * H}px"></i>` : '';
     return `<div class="d3col ${d.date === tk ? 'tod' : ''} ${offOf(d, d.date) !== null ? 'off' : ''}" style="height:${(h1 - h0) * H}px">${html}${nl}</div>`;
   }).join('');
@@ -400,7 +402,8 @@ function month() {
     // 升に出さないもの（窓で見る）：授業・毎日の部活・日課の印で分かる学校の予定（考査・答案・常漢・短縮。本人「授業とか考査とか一つ一つ書く必要ない」）
     // 何日も続く予定は、始まる日と週の頭（月曜）にだけ出す
     const off = d ? offOf(d, k) : (dw >= 5 ? '' : null);
-    const es = d ? d.events.filter((e) => inCal(e) && e.cal !== 'lesson' && !(off === null && /^🏐\s*(練習|休み|トレーニング)/.test(e.title))   // 毎日の部活は学校のある日だけ升に出さない（学校のない日は出す＝本人 2026-12-08）
+    const es = d ? d.events.filter((e) => inCal(e) && e.cal !== 'lesson' && e.cal !== 'zen' &&   // 瞑想は毎日の枠なので升に出さない（窓では出す）
+      !(off === null && /^🏐\s*(練習|休み|トレーニング)/.test(e.title))   // 毎日の部活は学校のある日だけ升に出さない（学校のない日は出す＝本人 2026-12-08）
       && !(e.cal === 'school' && (!e.all || /考査|答案(指導|返却)|常漢|短縮/.test(e.title)))   // 学校の時刻つき（SHR・会議など）も窓で
       && !(e.range && k !== e.range.from && dw !== 0)) : [];
     const shown = es.slice(0, 5).map((e) => `<span class="ml ${CAL_CLS[e.cal] || ''}">${e.cal === 'club' && !e.all && off !== null ? `<b>${e.start}</b> ` : ''}${esc(e.title.replace(/^[\u{1F300}-\u{1FAFF}\u2600-\u27BF]\uFE0F?\s*/u, ''))}${e.range && e.range.to > k ? '<i>→</i>' : ''}</span>`).join('');
@@ -466,7 +469,8 @@ function evRow(e, now, isToday) {
   if (e.task) return taskRow({ id: e.id, t: e.t, name: e.title, dueText: e.dueText, late: 0 });
   const past = isToday && !e.all && min(e.end) <= min(hm(now));
   const sub = [CAL_LABEL[e.cal], e.all && e.range ? `〜${md(e.range.to)}` : '', !e.all && e.end ? `${e.end}まで` : ''].filter(Boolean).join('　');
-  return `<div class="ev ${past ? 'past' : ''}"><span class="s ${e.all ? 'all' : ''}">${e.all ? '終日' : e.start}</span><span class="n">${esc(e.title)}<small>${esc(sub)}</small></span></div>`;
+  const zen = e.cal === 'zen' ? `<span class="zt">${e.done ? '瞑想 済み' : '瞑想'}</span>` : '';
+  return `<div class="ev ${past || e.done ? 'past' : ''}"><span class="s ${e.all ? 'all' : ''}">${e.all ? '終日' : e.start}</span><span class="n">${zen}${esc(e.cal === 'zen' ? e.title.replace(/^✅\s*/, '') : e.title)}<small>${esc(sub)}</small></span></div>`;
 }
 function visible(e) { return e.cal !== 'show'; }
 function inCal(e) { return visible(e) && e.cal !== 'task'; }   // 3日・月の表示にはタスクを入れない（本人 2026-12-08）
