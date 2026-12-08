@@ -110,6 +110,45 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .sheet .opt small{color:var(--mu);font-weight:400}
 .toast{position:fixed;left:14px;right:14px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:40;background:var(--tx);color:#fff;border-radius:16px;padding:12px 14px;font-size:13.5px;display:none;justify-content:space-between;align-items:center;gap:10px;max-width:532px;margin:0 auto}
 .toast button{color:var(--sun);font-weight:700;padding:4px 2px;flex:none}
+/* 表示の切り替え・3日・月（2026-12-08 本人「月表示、３日間表示も追加して」） */
+.vbar{display:flex;margin:12px 14px 0;border:2px solid var(--line);border-radius:16px;overflow:hidden;background:var(--bg2)}
+.vbar button{flex:1;padding:8px 0;font-size:13px;font-weight:700;color:var(--mu)}
+.vbar button+button{border-left:2px solid var(--line)}
+.vbar button.on{background:var(--tx);color:var(--bg2)}
+.vnav{display:flex;align-items:center;gap:8px;margin:12px 16px 0}
+.vnav>b{flex:1;text-align:center;font-size:15px}
+.vnav>button:not(.chip){width:40px;height:36px;border-radius:12px;border:2px solid var(--line);background:#fff;font-size:20px;font-weight:700;line-height:1}
+.c-l{background:var(--ac);color:#fff}.c-s{background:#DCE5FF;color:#1B3FB8}.c-c{background:var(--sun);color:#1A1A1A}
+.c-p{background:var(--tx);color:#fff}.c-sh{background:#fff;color:var(--mu);border:1px dashed #9AA8A1}.c-t{background:#fff;color:var(--tx);border:1.5px solid var(--tx)}
+.dn{opacity:.45;text-decoration:line-through}
+.legend{display:flex;flex-wrap:wrap;gap:6px;margin:10px 16px 0;font-size:10.5px}
+.legend span{padding:2px 7px;border-radius:6px}
+.d3{padding:6px 6px 10px}
+.d3grid{display:grid;grid-template-columns:28px repeat(3,minmax(0,1fr));column-gap:4px}
+.d3h{text-align:center;padding:4px 0 6px;border-radius:12px}.d3h small{display:block;font-size:11px;color:var(--mu)}.d3h b{font-size:20px}
+.d3h.tod{background:var(--ac);color:#fff}.d3h.tod small{color:#DCE5FF}
+.d3h .tg{display:block;font-size:9.5px;font-weight:700;color:var(--ac)}.d3h.tod .tg{color:var(--sun)}
+.d3lab{font-size:9px;color:var(--mu);padding-top:6px;text-align:right}
+.d3all{display:flex;flex-direction:column;gap:2px;padding:4px 0 6px;border-bottom:2px solid var(--line);min-height:24px}
+.d3lab{border-bottom:2px solid var(--line)}
+.ec{display:block;width:100%;text-align:left;font-size:10.5px;line-height:1.3;padding:2px 4px;border-radius:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.d3hrs{position:relative}.d3hrs span{position:absolute;right:2px;font-size:9.5px;color:var(--mu);transform:translateY(-5px)}
+.d3col{position:relative;background:repeating-linear-gradient(to bottom,var(--hair) 0 1px,transparent 1px 44px)}
+.d3col.tod{background-color:rgba(43,91,255,.04)}
+.d3ev{position:absolute;border-radius:7px;font-size:10px;line-height:1.25;padding:2px 3px;text-align:left;overflow:hidden;word-break:break-all}
+.d3ev b{font-weight:700}
+.d3now{position:absolute;left:-3px;right:0;height:2px;background:var(--sun);box-shadow:0 0 0 1px rgba(19,34,28,.25);pointer-events:none}
+.d3now:before{content:"";position:absolute;left:-3px;top:-3px;width:8px;height:8px;border-radius:50%;background:var(--sun);border:1px solid var(--tx)}
+.mon{padding:6px 6px 8px}
+.mgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+.mgrid .wd{text-align:center;font-size:10.5px;color:var(--mu);padding:2px 0 4px;font-weight:700}
+.mc{min-height:86px;border-radius:10px;padding:3px 2px;text-align:left;display:flex;flex-direction:column;gap:2px;border:1px solid var(--hair);background:#fff;overflow:hidden}
+.mc .n{font-size:12.5px;font-weight:700;padding-left:2px;display:flex;justify-content:space-between;align-items:center}
+.mc .n i{font-style:normal;font-size:8.5px;color:var(--ac)}
+.mc.out{opacity:.4}.mc.we .n{color:var(--mu)}
+.mc.tod{border:2px solid var(--ac)}.mc.tod .n>span{background:var(--ac);color:#fff;border-radius:7px;padding:0 5px}
+.mc .ec{font-size:9px;padding:1px 2px;border-radius:4px}
+.mc .mo{font-size:9px;color:var(--mu);padding-left:2px}
 @media (prefers-reduced-motion:no-preference){.ck.on{animation:pop .25s ease-out}@keyframes pop{50%{transform:scale(1.15)}}}
 </style>
 </head>
@@ -195,6 +234,7 @@ function act(a) {
   queue.push(a); LS('q', queue);
   localApply(a, today);
   render();
+  staleRanges();
   flush().then((ok) => { if (ok) fetchData().then(render); });
 }
 function localApply(a, today) {
@@ -262,6 +302,91 @@ function b2Line(date, st) {   // いま2Bは何をしているか
   return nx ? box(`${now}次は ${nx[0]} `, at(nx[0])) : box(`${now}今日の授業は終わり`);
 }
 
+// ===== 表示の切り替え（リスト・3日・月。2026-12-08 本人「月表示、３日間表示も追加して」） =====
+const CAL_CLS = { lesson: 'c-l', school: 'c-s', club: 'c-c', priv: 'c-p', show: 'c-sh', task: 'c-t' };
+const TAG = { exam: '考査', ret: '返却', jokan: '常漢', s45: '短縮', s45m: '短縮', s40: '短縮' };
+S.view = LS('view') || 'list'; S.d3 = null; S.mon = null;
+const ranges = LS('rng') || {};   // 「開始_日数」→ { at, days }（読んだ期間の控え）
+const rangeBusy = {};
+function pool() { const p = {}; Object.values(ranges).forEach((r) => r.days.forEach((d) => p[d.date] = d)); if (data) data.days.forEach((d) => p[d.date] = d); return p; }
+function dayOf(date) { return pool()[date] || null; }
+function daysFor(from, n, fetchN) {   // その期間の日。足りなければ読みに行き、読めるまで null
+  const want = Array.from({ length: n }, (_, i) => addD(from, i)), p = pool();
+  const inMain = want.every((k) => data && data.days.some((d) => d.date === k));
+  if (!inMain) { const key = from + '_' + (fetchN || n), r = ranges[key]; if (!r || Date.now() - r.at > 6e5) fetchRange(from, fetchN || n); }
+  return want.every((k) => p[k]) ? want.map((k) => p[k]) : null;
+}
+async function fetchRange(from, n) {
+  const key = from + '_' + n; if (rangeBusy[key] || !gas() || !LS('k')) return; rangeBusy[key] = 1;
+  const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 20000);
+  try {
+    const r = await fetch(gas() + '?k=' + encodeURIComponent(LS('k')) + '&from=' + from + '&n=' + n, { signal: ctl.signal });
+    const j = await r.json();
+    if (!j.ok) { toast(j.error || '読めませんでした'); return; }
+    if (!j.range) { toast('GASが古い版です（5分ほどで新しい版に替わります）'); return; }
+    ranges[key] = { at: Date.now(), days: j.days };
+    Object.keys(ranges).sort((a, b) => ranges[b].at - ranges[a].at).slice(12).forEach((k) => delete ranges[k]);
+    LS('rng', ranges);
+    if (S.tab === 'today' && !S.sheet) render();
+  } catch (e) {} finally { clearTimeout(t); delete rangeBusy[key]; }
+}
+function staleRanges() { Object.values(ranges).forEach((r) => r.at = 0); }
+function viewBar() {
+  return `<div class="vbar" role="tablist" aria-label="表示">${[['list', 'リスト'], ['d3', '3日'], ['mon', '月']].map(([k, l]) => `<button role="tab" aria-selected="${S.view === k}" class="${S.view === k ? 'on' : ''}" data-view="${k}">${l}</button>`).join('')}</div>`;
+}
+function planTag(d) { const p = d && d.nikka && d.nikka.plan; return TAG[p] ? `<i class="tg">${TAG[p]}</i>` : ''; }
+function evChip(e, date, i, plain) {
+  const lab = e.task ? `${e.t || ''} ${e.title}` : e.all ? e.title : `${e.start} ${e.title}`;
+  if (plain) return `<span class="ec ${CAL_CLS[e.cal] || ''}">${esc(lab)}</span>`;   // 月の升の中（升ごと押す）
+  return `<button class="ec ${CAL_CLS[e.cal] || ''} ${e.doneMark ? 'dn' : ''}" data-evd="${date}" data-evi="${i}">${esc(lab)}</button>`;
+}
+function legend() {
+  return `<div class="legend">${['lesson', 'school', 'club', 'priv', 'task'].concat(set.show ? ['show'] : []).map((c) => `<span class="${CAL_CLS[c]}">${CAL_LABEL[c]}</span>`).join('')}</div>`;
+}
+function threeDay() {
+  const now = nowD(), tk = ymd(now), from = S.d3 || tk, last = addD(from, 2);
+  const nav = `<div class="vnav"><button data-d3="${addD(from, -3)}" aria-label="前の3日">‹</button><b>${md(from)}（${wd(from)}）〜 ${md(last)}（${wd(last)}）</b>${from !== tk ? `<button class="chip" data-d3="${tk}">今日</button>` : ''}<button data-d3="${addD(from, 3)}" aria-label="次の3日">›</button></div>`;
+  const days = daysFor(from, 3, 7);
+  if (!days) return nav + `<section class="card"><div class="empty">読んでいます…（まだ読んでいない日は、電波のある所で開くと出ます）</div></section>`;
+  const H = 44; let h0 = 8, h1 = 18;
+  days.forEach((d) => d.events.filter((e) => visible(e) && !e.all).forEach((e) => { h0 = Math.min(h0, Math.floor(min(e.start) / 60)); h1 = Math.max(h1, Math.ceil(Math.max(min(e.end), min(e.start) + 30) / 60)); }));
+  h0 = Math.max(0, h0); h1 = Math.min(24, Math.max(h1, h0 + 1));
+  const heads = days.map((d) => `<button class="d3h ${d.date === tk ? 'tod' : ''}" data-mday="${d.date}"><small>${wd(d.date)}</small><b>${Number(d.date.slice(8))}</b>${planTag(d)}</button>`).join('');
+  const alls = days.map((d) => `<div class="d3all">${d.events.map((e, i) => visible(e) && e.all ? evChip(e, d.date, i) : '').join('')}</div>`).join('');
+  const cols = days.map((d) => {
+    const timed = d.events.map((e, i) => ({ e, i })).filter((x) => visible(x.e) && !x.e.all).map((x) => Object.assign(x, { s: min(x.e.start), t: Math.max(min(x.e.end), min(x.e.start) + 15) })).sort((a, b) => a.s - b.s || b.t - a.t);
+    const groups = []; let cur = [], end = -1;
+    timed.forEach((x) => { if (cur.length && x.s >= end) { groups.push(cur); cur = []; end = -1; } cur.push(x); end = Math.max(end, x.t); }); if (cur.length) groups.push(cur);
+    let html = '';
+    groups.forEach((g) => { const lanes = []; g.forEach((x) => { let j = lanes.findIndex((t) => t <= x.s); if (j < 0) { j = lanes.length; lanes.push(0); } lanes[j] = x.t; x.lane = j; });
+      const L = lanes.length;
+      g.forEach((x) => { const top = (x.s - h0 * 60) / 60 * H, ht = Math.max(18, (x.t - x.s) / 60 * H - 2);
+        html += `<button class="d3ev ${CAL_CLS[x.e.cal] || ''}" style="top:${top}px;height:${ht}px;left:calc(${x.lane * 100 / L}% + 1px);width:calc(${100 / L}% - 2px)" data-evd="${d.date}" data-evi="${x.i}"><b>${x.e.start}</b> ${esc(x.e.title)}</button>`; }); });
+    const m = min(hm(now)), nl = d.date === tk && m >= h0 * 60 && m <= h1 * 60 ? `<i class="d3now" style="top:${(m - h0 * 60) / 60 * H}px"></i>` : '';
+    return `<div class="d3col ${d.date === tk ? 'tod' : ''}" style="height:${(h1 - h0) * H}px">${html}${nl}</div>`;
+  }).join('');
+  const hrs = Array.from({ length: h1 - h0 }, (_, i) => `<span style="top:${i * H}px">${h0 + i}</span>`).join('');
+  return nav + `<section class="card d3"><div class="d3grid"><div></div>${heads}<div class="d3lab">終日</div>${alls}<div class="d3hrs" style="height:${(h1 - h0) * H}px">${hrs}</div>${cols}</div></section>` + legend();
+}
+function month() {
+  const tk = ymd(nowD()), mon = S.mon || tk.slice(0, 7), first = mon + '-01';
+  const lead = (new Date(first + 'T12:00:00+09:00').getUTCDay() + 6) % 7;   // 月曜はじまり
+  const dim = new Date(Date.UTC(+mon.slice(0, 4), +mon.slice(5, 7), 0)).getUTCDate();
+  const start = addD(first, -lead), n = Math.ceil((lead + dim) / 7) * 7;
+  const prev = addD(first, -1).slice(0, 7), next = addD(first, 31).slice(0, 7);
+  const nav = `<div class="vnav"><button data-mon="${prev}" aria-label="前の月">‹</button><b>${+mon.slice(0, 4)}年 ${+mon.slice(5, 7)}月</b>${mon !== tk.slice(0, 7) ? `<button class="chip" data-mon="${tk.slice(0, 7)}">今月</button>` : ''}<button data-mon="${next}" aria-label="次の月">›</button></div>`;
+  const days = daysFor(start, n);
+  const cells = Array.from({ length: n }, (_, i) => {
+    const k = addD(start, i), d = days && days[i], dw = i % 7;
+    const es = d ? d.events.map((e, j) => ({ e, j })).filter((x) => visible(x.e) && !x.e.doneMark) : [];
+    const les = es.filter((x) => x.e.cal === 'lesson'), rest = es.filter((x) => x.e.cal !== 'lesson');
+    const shown = rest.slice(0, 3).map((x) => evChip(x.e, k, x.j, true)).join('') + (les.length ? `<span class="ec c-l">授業 ${les.length}</span>` : '');
+    const more = rest.length > 3 ? `<span class="mo">ほか${rest.length - 3}</span>` : '';
+    return `<button class="mc ${k.slice(0, 7) !== mon ? 'out' : ''} ${dw >= 5 ? 'we' : ''} ${k === tk ? 'tod' : ''}" data-mday="${k}" aria-label="${md(k)}（${wd(k)}）${es.length ? ' 予定' + es.length + '件' : ''}"><span class="n"><span>${Number(k.slice(8))}</span>${planTag(d)}</span>${shown}${more}</button>`;
+  }).join('');
+  return nav + `<section class="card mon"><div class="mgrid">${'月火水木金土日'.split('').map((w) => `<div class="wd">${w}</div>`).join('')}${cells}</div>${days ? '' : '<div class="empty">読んでいます…</div>'}</section>` + legend();
+}
+
 // ===== 描く =====
 function render() {
   document.querySelectorAll('.tab button').forEach((b) => b.classList.toggle('on', b.dataset.tab === S.tab));
@@ -319,6 +444,8 @@ function evRow(e, now, isToday) {
 }
 function visible(e) { return set.show || e.cal !== 'show'; }
 function today() {
+  if (S.view === 'd3') return viewBar() + nikkaCard() + threeDay() + '<div style="height:24px"></div>';
+  if (S.view === 'mon') return viewBar() + nikkaCard() + month() + '<div style="height:24px"></div>';
   const now = nowD(), key = ymd(now), d0 = data.days.find((d) => d.date === key) || { events: [] };
   const evs = d0.events.filter(visible);
   let rows = '', placed = false;
@@ -331,7 +458,7 @@ function today() {
     <section class="card" style="margin-top:0">${es.length ? es.map((e) => evRow(e, now, false)).join('') : '<div class="empty">予定はありません</div>'}</section>`;
   }).join('');
   const late = data.tasks.filter((t) => t.late > 0).length;
-  return nikkaCard() +
+  return viewBar() + nikkaCard() +
   `<section class="card" id="d-${key}"><h2><span>今日の予定</span></h2>${rows || '<div class="empty">今日の予定はありません</div>'}</section>
   <section class="card"><h2><span>タスク</span><span>${late ? `〆過ぎ ${late}` : `${data.tasks.length}件`}</span></h2>${tl || '<div class="empty">未完了のタスクはありません</div>'}
   ${data.tasks.length > 5 ? `<button class="more" data-tab="tasks">ほか${data.tasks.length - 5}件</button>` : ''}</section>` + later + '<div style="height:24px"></div>';
@@ -373,6 +500,18 @@ function openSheet(kind, id, fromHistory) {
     <div class="row"><button data-ext="${q(1)}">明日 ${md(q(1))}</button><button data-ext="${q(3)}">3日後 ${md(q(3))}</button><button data-ext="${q(7)}">1週間後 ${md(q(7))}</button></div>
     <input type="date" id="extDate" min="${today}" aria-label="〆の日付"><div class="row"><button data-ext-pick>この日に延ばす</button></div>
     <div class="sub" style="margin-top:10px">やめた理由（書かなくてもよい）</div><input type="text" id="reason" maxlength="60" placeholder="例：不要になった">`;
+  } else if (kind === 'day') {
+    const d = dayOf(id), es = d ? d.events.filter(visible) : [];
+    sh.innerHTML = `<h3>${md(id)}（${wd(id)}）${d && TAG[d.nikka && d.nikka.plan] ? `<span class="chip" style="margin-left:8px">${PLANS[d.nikka.plan].name}</span>` : ''}</h3>
+    <div class="sub">${es.length ? `予定 ${es.length}件` : d ? '予定はありません' : 'まだ読んでいません'}</div>
+    ${es.map((e) => `<div class="ev ${e.doneMark ? 'dn' : ''}"><span class="s ${e.all ? 'all' : ''}">${e.all ? '終日' : e.start}</span><span class="n">${esc(e.task ? (e.t || '') + ' ' + e.title : e.title)}<small>${esc([CAL_LABEL[e.cal], e.all && e.range ? '〜' + md(e.range.to) : '', !e.all && e.end ? e.end + 'まで' : '', e.task ? e.dueText || '〆なし' : ''].filter(Boolean).join('　'))}</small></span></div>`).join('')}
+    <div class="row"><button class="pri" data-go3="${id}">この日から3日表示</button></div>`;
+  } else if (kind === 'ev') {
+    const [date, i] = id.split('|'), d = dayOf(date), e = d && d.events[+i]; if (!e) return;
+    if (e.task && e.id && (data.tasks.some((x) => x.id === e.id) || findFuture(e.id))) return openSheet('task', e.id, fromHistory);
+    sh.innerHTML = `<h3>${esc(e.task ? (e.t || '') + ' ' + e.title : e.title)}</h3>
+    <div class="sub">${md(date)}（${wd(date)}）　${e.all ? (e.range ? `終日（${md(e.range.from)}〜${md(e.range.to)}）` : '終日') : `${e.start}〜${e.end}`}　${CAL_LABEL[e.cal] || ''}${e.task ? '　' + esc(e.dueText || '〆なし') : ''}</div>
+    <div class="row"><button data-day-of="${date}">この日の予定を全部</button></div>`;
   } else if (kind === 'plan') {
     const p = planOf(today);
     sh.innerHTML = `<h3>今日の日課</h3><div class="sub">${p.manual ? '手で選んでいます' : `自動${p.from ? '（学校の予定「' + esc(p.from) + '」から）' : '（学校の予定に日課の手がかりが無いので平常）'}`}</div>
@@ -385,6 +524,8 @@ function openSheet(kind, id, fromHistory) {
   sh.querySelectorAll('[data-act]').forEach((b) => b.onclick = () => { const a = b.dataset.act; closeSheet(); act({ action: a, id, reason: a === 'cancel' ? (document.getElementById('reason') || {}).value : undefined }); showUndo(id, a); });
   sh.querySelectorAll('[data-ext]').forEach((b) => b.onclick = () => ext(id, b.dataset.ext));
   const pk = sh.querySelector('[data-ext-pick]'); if (pk) pk.onclick = () => { const v = document.getElementById('extDate').value; if (v) ext(id, v); else toast('日付を選んでください'); };
+  sh.querySelectorAll('[data-go3]').forEach((b) => b.onclick = () => { S.view = 'd3'; LS('view', 'd3'); S.d3 = b.dataset.go3; closeSheet(); render(); });
+  sh.querySelectorAll('[data-day-of]').forEach((b) => b.onclick = () => { const k = b.dataset.dayOf; closeSheet(); setTimeout(() => openSheet('day', k), 30); });
   sh.querySelectorAll('[data-plan]').forEach((b) => b.onclick = () => { const v = b.dataset.plan; if (v === 'auto') localStorage.removeItem('db_plan_' + today); else LS('plan_' + today, v); closeSheet(); render(); });
 }
 function ext(id, due) { closeSheet(); act({ action: 'extend', id, due }); toast(`〆を${md(due)}に延ばしました`); }
@@ -409,7 +550,13 @@ function bind() {
   document.querySelectorAll('[data-undo]').forEach((b) => b.onclick = () => act({ action: 'undo', id: b.dataset.undo }));
   document.querySelectorAll('[data-sheet]').forEach((b) => b.onclick = () => openSheet(b.dataset.sheet));
   document.querySelectorAll('[data-open]').forEach((b) => b.onclick = () => { S.open = !S.open; render(); });
-  document.querySelectorAll('[data-day]').forEach((b) => b.onclick = () => { if (S.tab !== 'today') go('today'); const el = document.getElementById('d-' + b.dataset.day); if (el) el.scrollIntoView({ behavior: 'smooth' }); else scrollTo({ top: 0 }); });
+  document.querySelectorAll('[data-view]').forEach((b) => b.onclick = () => { S.view = b.dataset.view; LS('view', S.view); render(); });
+  document.querySelectorAll('[data-d3]').forEach((b) => b.onclick = () => { S.d3 = b.dataset.d3; render(); });
+  document.querySelectorAll('[data-mon]').forEach((b) => b.onclick = () => { S.mon = b.dataset.mon; render(); });
+  document.querySelectorAll('[data-mday]').forEach((b) => b.onclick = () => openSheet('day', b.dataset.mday));
+  document.querySelectorAll('[data-evd]').forEach((b) => b.onclick = (ev) => { ev.stopPropagation(); openSheet('ev', b.dataset.evd + '|' + b.dataset.evi); });
+  document.querySelectorAll('[data-day]').forEach((b) => b.onclick = () => { if (S.tab !== 'today') go('today');
+    if (S.view === 'd3') { S.d3 = b.dataset.day; render(); return; } if (S.view === 'mon') { openSheet('day', b.dataset.day); return; } const el = document.getElementById('d-' + b.dataset.day); if (el) el.scrollIntoView({ behavior: 'smooth' }); else scrollTo({ top: 0 }); });
   const f = document.getElementById('sFrom'); if (f) {
     const save = () => { set.from = f.value || '07:30'; set.to = document.getElementById('sTo').value || '17:00'; set.show = document.getElementById('sShow').checked; LS('set', set);
       const g = document.getElementById('sGas').value.trim(); if (g && !/^https:\/\/script\.google\.com\//.test(g)) { toast('GASのURL（https://script.google.com/…）を貼ってください'); return; } LS('gas', g); };
