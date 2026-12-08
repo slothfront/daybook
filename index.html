@@ -132,23 +132,26 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .d3all{display:flex;flex-direction:column;gap:2px;padding:4px 0 6px;border-bottom:2px solid var(--line);min-height:24px}
 .d3lab{border-bottom:2px solid var(--line)}
 .ec{display:block;width:100%;text-align:left;font-size:10.5px;line-height:1.3;padding:2px 4px;border-radius:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.d3hrs{position:relative}.d3hrs span{position:absolute;right:2px;font-size:9.5px;color:var(--mu);transform:translateY(-5px)}
-.d3col{position:relative;background:repeating-linear-gradient(to bottom,var(--hair) 0 1px,transparent 1px 44px)}
+.d3hrs{position:relative}.d3hrs span{position:absolute;right:2px;font-size:10.5px;color:var(--mu);transform:translateY(-5px)}
+.d3col{position:relative;background:repeating-linear-gradient(to bottom,var(--hair) 0 1px,transparent 1px 32px,rgba(19,34,28,.04) 32px 33px,transparent 33px 64px)}
 .d3col.tod{background-color:rgba(43,91,255,.04)}
-.d3ev{position:absolute;border-radius:7px;font-size:10px;line-height:1.25;padding:2px 3px;text-align:left;overflow:hidden;word-break:break-all}
+.d3ev{position:absolute;border-radius:8px;font-size:11px;line-height:1.3;padding:3px 4px;text-align:left;overflow:hidden;word-break:break-all}
 .d3ev b{font-weight:700}
 .d3now{position:absolute;left:-3px;right:0;height:2px;background:var(--sun);box-shadow:0 0 0 1px rgba(19,34,28,.25);pointer-events:none}
 .d3now:before{content:"";position:absolute;left:-3px;top:-3px;width:8px;height:8px;border-radius:50%;background:var(--sun);border:1px solid var(--tx)}
-.mon{padding:6px 6px 8px}
-.mgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
-.mgrid .wd{text-align:center;font-size:10.5px;color:var(--mu);padding:2px 0 4px;font-weight:700}
-.mc{min-height:86px;border-radius:10px;padding:3px 2px;text-align:left;display:flex;flex-direction:column;gap:2px;border:1px solid var(--hair);background:#fff;overflow:hidden}
-.mc .n{font-size:12.5px;font-weight:700;padding-left:2px;display:flex;justify-content:space-between;align-items:center}
-.mc .n i{font-style:normal;font-size:8.5px;color:var(--ac)}
-.mc.out{opacity:.4}.mc.we .n{color:var(--mu)}
-.mc.tod{border:2px solid var(--ac)}.mc.tod .n>span{background:var(--ac);color:#fff;border-radius:7px;padding:0 5px}
-.mc .ec{font-size:9px;padding:1px 2px;border-radius:4px}
-.mc .mo{font-size:9px;color:var(--mu);padding-left:2px}
+.mon{padding:8px 8px 10px}
+.mgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:1px solid var(--hair)}
+.mgrid .wd{text-align:center;font-size:11px;color:var(--mu);padding:6px 0;font-weight:700;border-bottom:1px solid var(--hair)}
+.mc{min-height:74px;padding:4px 2px 5px;text-align:left;display:flex;flex-direction:column;gap:3px;border-bottom:1px solid var(--hair);overflow:hidden}
+.mc .n{font-size:13px;font-weight:700;display:flex;align-items:center;gap:2px;padding-left:2px}
+.mc .n>span{min-width:22px;height:22px;border-radius:11px;display:inline-grid;place-items:center}
+.mc .n i{font-style:normal;font-size:8.5px;font-weight:700;color:var(--ac)}
+.mc.out{opacity:.35}.mc.we .n>span{color:var(--mu)}
+.mc.tod .n>span{background:var(--ac);color:#fff}
+.ml{display:block;font-size:9.5px;line-height:1.25;padding:0 2px 0 4px;border-left:3px solid;white-space:nowrap;overflow:hidden;text-overflow:clip;background:none!important;color:var(--tx)!important}
+.ml.c-l{border-color:var(--ac)}.ml.c-s{border-color:#8FA8FF}.ml.c-c{border-color:#E0C200}.ml.c-p{border-color:var(--tx)}
+.mc .mo{font-size:9.5px;color:var(--mu);padding-left:4px;font-weight:700}
+.mnote{margin:8px 18px 0;font-size:11px;color:var(--mu);line-height:1.6}
 @media (prefers-reduced-motion:no-preference){.ck.on{animation:pop .25s ease-out}@keyframes pop{50%{transform:scale(1.15)}}}
 </style>
 </head>
@@ -187,7 +190,7 @@ const nowD = () => NOW_FIX ? new Date(NOW_FIX + ':00+09:00') : new Date();
 let S = { tab: 'today', open: false, sheet: null };
 let data = LS('data');
 let queue = LS('q') || [];
-const set = Object.assign({ from: '07:30', to: '17:00', show: true }, LS('set') || {});
+const set = Object.assign({ from: '07:30', to: '17:00' }, LS('set') || {});   // 番組のカレンダーは出さない（2026-12-08 本人「番組は入れなくていい」）
 const gas = () => (LS('gas') || window.DAYBOOK_GAS || '').trim();
 
 // ===== 時刻 =====
@@ -341,20 +344,20 @@ function evChip(e, date, i, plain) {
   return `<button class="ec ${CAL_CLS[e.cal] || ''} ${e.doneMark ? 'dn' : ''}" data-evd="${date}" data-evi="${i}">${esc(lab)}</button>`;
 }
 function legend() {
-  return `<div class="legend">${['lesson', 'school', 'club', 'priv', 'task'].concat(set.show ? ['show'] : []).map((c) => `<span class="${CAL_CLS[c]}">${CAL_LABEL[c]}</span>`).join('')}</div>`;
+  return `<div class="legend">${['lesson', 'school', 'club', 'priv'].map((c) => `<span class="${CAL_CLS[c]}">${CAL_LABEL[c]}</span>`).join('')}</div>`;
 }
 function threeDay() {
   const now = nowD(), tk = ymd(now), from = S.d3 || tk, last = addD(from, 2);
   const nav = `<div class="vnav"><button data-d3="${addD(from, -3)}" aria-label="前の3日">‹</button><b>${md(from)}（${wd(from)}）〜 ${md(last)}（${wd(last)}）</b>${from !== tk ? `<button class="chip" data-d3="${tk}">今日</button>` : ''}<button data-d3="${addD(from, 3)}" aria-label="次の3日">›</button></div>`;
   const days = daysFor(from, 3, 7);
   if (!days) return nav + `<section class="card"><div class="empty">読んでいます…（まだ読んでいない日は、電波のある所で開くと出ます）</div></section>`;
-  const H = 44; let h0 = 8, h1 = 18;
-  days.forEach((d) => d.events.filter((e) => visible(e) && !e.all).forEach((e) => { h0 = Math.min(h0, Math.floor(min(e.start) / 60)); h1 = Math.max(h1, Math.ceil(Math.max(min(e.end), min(e.start) + 30) / 60)); }));
+  const H = 64; let h0 = 7, h1 = 21;   // 1時間＝64px（本人「もっと縦に伸ばして」）
+  days.forEach((d) => d.events.filter((e) => inCal(e) && !e.all).forEach((e) => { h0 = Math.min(h0, Math.floor(min(e.start) / 60)); h1 = Math.max(h1, Math.ceil(Math.max(min(e.end), min(e.start) + 30) / 60)); }));
   h0 = Math.max(0, h0); h1 = Math.min(24, Math.max(h1, h0 + 1));
   const heads = days.map((d) => `<button class="d3h ${d.date === tk ? 'tod' : ''}" data-mday="${d.date}"><small>${wd(d.date)}</small><b>${Number(d.date.slice(8))}</b>${planTag(d)}</button>`).join('');
-  const alls = days.map((d) => `<div class="d3all">${d.events.map((e, i) => visible(e) && e.all ? evChip(e, d.date, i) : '').join('')}</div>`).join('');
+  const alls = days.map((d) => `<div class="d3all">${d.events.map((e, i) => inCal(e) && e.all ? evChip(e, d.date, i) : '').join('')}</div>`).join('');
   const cols = days.map((d) => {
-    const timed = d.events.map((e, i) => ({ e, i })).filter((x) => visible(x.e) && !x.e.all).map((x) => Object.assign(x, { s: min(x.e.start), t: Math.max(min(x.e.end), min(x.e.start) + 15) })).sort((a, b) => a.s - b.s || b.t - a.t);
+    const timed = d.events.map((e, i) => ({ e, i })).filter((x) => inCal(x.e) && !x.e.all).map((x) => Object.assign(x, { s: min(x.e.start), t: Math.max(min(x.e.end), min(x.e.start) + 15) })).sort((a, b) => a.s - b.s || b.t - a.t);
     const groups = []; let cur = [], end = -1;
     timed.forEach((x) => { if (cur.length && x.s >= end) { groups.push(cur); cur = []; end = -1; } cur.push(x); end = Math.max(end, x.t); }); if (cur.length) groups.push(cur);
     let html = '';
@@ -378,13 +381,13 @@ function month() {
   const days = daysFor(start, n);
   const cells = Array.from({ length: n }, (_, i) => {
     const k = addD(start, i), d = days && days[i], dw = i % 7;
-    const es = d ? d.events.map((e, j) => ({ e, j })).filter((x) => visible(x.e) && !x.e.doneMark) : [];
-    const les = es.filter((x) => x.e.cal === 'lesson'), rest = es.filter((x) => x.e.cal !== 'lesson');
-    const shown = rest.slice(0, 3).map((x) => evChip(x.e, k, x.j, true)).join('') + (les.length ? `<span class="ec c-l">授業 ${les.length}</span>` : '');
-    const more = rest.length > 3 ? `<span class="mo">ほか${rest.length - 3}</span>` : '';
+    // 升に出すのは2つまで：授業と毎日の部活（練習・休み・トレーニング）は升に出さず、窓で見る（本人「月表示ごちゃごちゃして見にくい」）
+    const es = d ? d.events.filter((e) => inCal(e) && e.cal !== 'lesson' && !/^🏐\s*(練習|休み|トレーニング)/.test(e.title)) : [];
+    const shown = es.slice(0, 2).map((e) => `<span class="ml ${CAL_CLS[e.cal] || ''}">${esc(e.title.replace(/^[\u{1F300}-\u{1FAFF}\u2600-\u27BF]\uFE0F?\s*/u, ''))}</span>`).join('');
+    const more = es.length > 2 ? `<span class="mo">+${es.length - 2}</span>` : '';
     return `<button class="mc ${k.slice(0, 7) !== mon ? 'out' : ''} ${dw >= 5 ? 'we' : ''} ${k === tk ? 'tod' : ''}" data-mday="${k}" aria-label="${md(k)}（${wd(k)}）${es.length ? ' 予定' + es.length + '件' : ''}"><span class="n"><span>${Number(k.slice(8))}</span>${planTag(d)}</span>${shown}${more}</button>`;
   }).join('');
-  return nav + `<section class="card mon"><div class="mgrid">${'月火水木金土日'.split('').map((w) => `<div class="wd">${w}</div>`).join('')}${cells}</div>${days ? '' : '<div class="empty">読んでいます…</div>'}</section>` + legend();
+  return nav + `<section class="card mon"><div class="mgrid">${'月火水木金土日'.split('').map((w) => `<div class="wd">${w}</div>`).join('')}${cells}</div>${days ? '' : '<div class="empty">読んでいます…</div>'}</section>` + `<p class="mnote">升には授業と毎日の部活（練習・休み）を出していません。升を押すとその日の予定が全部出ます。</p>`;
 }
 
 // ===== 描く =====
@@ -442,7 +445,8 @@ function evRow(e, now, isToday) {
   const sub = [CAL_LABEL[e.cal], e.all && e.range ? `〜${md(e.range.to)}` : '', !e.all && e.end ? `${e.end}まで` : ''].filter(Boolean).join('　');
   return `<div class="ev ${past ? 'past' : ''}"><span class="s ${e.all ? 'all' : ''}">${e.all ? '終日' : e.start}</span><span class="n">${esc(e.title)}<small>${esc(sub)}</small></span></div>`;
 }
-function visible(e) { return set.show || e.cal !== 'show'; }
+function visible(e) { return e.cal !== 'show'; }
+function inCal(e) { return visible(e) && e.cal !== 'task'; }   // 3日・月の表示にはタスクを入れない（本人 2026-12-08）
 function today() {
   if (S.view === 'd3') return viewBar() + nikkaCard() + threeDay() + '<div style="height:24px"></div>';
   if (S.view === 'mon') return viewBar() + nikkaCard() + month() + '<div style="height:24px"></div>';
@@ -478,7 +482,6 @@ function tasksTab() {
 function settings() {
   return `<section class="card"><h2><span>日課を出す時間（授業のある平日）</span></h2><div class="set">
   <label>から<input type="time" id="sFrom" value="${set.from}"></label><label>まで<input type="time" id="sTo" value="${set.to}"></label></div></section>
-  <section class="card"><h2><span>出すカレンダー</span></h2><div class="set"><label>番組のカレンダー<input type="checkbox" id="sShow" ${set.show ? 'checked' : ''}></label></div></section>
   <section class="card"><h2><span>つなぎ先</span></h2><div class="set">
   <p>合言葉：${LS('k') ? 'このスマホに残っています' : '<b>まだありません</b>（setupの「アプリを開くURL」を一度開く）'}</p>
   <label>GASのURL<input type="url" id="sGas" placeholder="https://script.google.com/…/exec" value="${esc(LS('gas') || '')}"></label>
@@ -501,7 +504,7 @@ function openSheet(kind, id, fromHistory) {
     <input type="date" id="extDate" min="${today}" aria-label="〆の日付"><div class="row"><button data-ext-pick>この日に延ばす</button></div>
     <div class="sub" style="margin-top:10px">やめた理由（書かなくてもよい）</div><input type="text" id="reason" maxlength="60" placeholder="例：不要になった">`;
   } else if (kind === 'day') {
-    const d = dayOf(id), es = d ? d.events.filter(visible) : [];
+    const d = dayOf(id), es = d ? d.events.filter(inCal) : [];
     sh.innerHTML = `<h3>${md(id)}（${wd(id)}）${d && TAG[d.nikka && d.nikka.plan] ? `<span class="chip" style="margin-left:8px">${PLANS[d.nikka.plan].name}</span>` : ''}</h3>
     <div class="sub">${es.length ? `予定 ${es.length}件` : d ? '予定はありません' : 'まだ読んでいません'}</div>
     ${es.map((e) => `<div class="ev ${e.doneMark ? 'dn' : ''}"><span class="s ${e.all ? 'all' : ''}">${e.all ? '終日' : e.start}</span><span class="n">${esc(e.task ? (e.t || '') + ' ' + e.title : e.title)}<small>${esc([CAL_LABEL[e.cal], e.all && e.range ? '〜' + md(e.range.to) : '', !e.all && e.end ? e.end + 'まで' : '', e.task ? e.dueText || '〆なし' : ''].filter(Boolean).join('　'))}</small></span></div>`).join('')}
@@ -558,9 +561,9 @@ function bind() {
   document.querySelectorAll('[data-day]').forEach((b) => b.onclick = () => { if (S.tab !== 'today') go('today');
     if (S.view === 'd3') { S.d3 = b.dataset.day; render(); return; } if (S.view === 'mon') { openSheet('day', b.dataset.day); return; } const el = document.getElementById('d-' + b.dataset.day); if (el) el.scrollIntoView({ behavior: 'smooth' }); else scrollTo({ top: 0 }); });
   const f = document.getElementById('sFrom'); if (f) {
-    const save = () => { set.from = f.value || '07:30'; set.to = document.getElementById('sTo').value || '17:00'; set.show = document.getElementById('sShow').checked; LS('set', set);
+    const save = () => { set.from = f.value || '07:30'; set.to = document.getElementById('sTo').value || '17:00'; LS('set', set);
       const g = document.getElementById('sGas').value.trim(); if (g && !/^https:\/\/script\.google\.com\//.test(g)) { toast('GASのURL（https://script.google.com/…）を貼ってください'); return; } LS('gas', g); };
-    document.querySelectorAll('#sFrom,#sTo,#sShow,#sGas').forEach((el) => el.onchange = () => { save(); fetchData().then(render); });
+    document.querySelectorAll('#sFrom,#sTo,#sGas').forEach((el) => el.onchange = () => { save(); fetchData().then(render); });
   }
 }
 function go(tab, fromHistory) {

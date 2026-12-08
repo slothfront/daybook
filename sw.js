@@ -2,7 +2,7 @@
 // - ページ・config.js：ネット優先・無い／遅い（3秒）ときは前回の控え
 // - 字（Google Fonts）・アイコン：一度読めたものを控える
 // - GAS（予定）は控えない（アプリが localStorage に前回の分を持つ）
-const CACHE = 'daybook-v3';
+const CACHE = 'daybook-v4';
 const PAGE = './';
 const WAIT_MS = 3000;
 const CORE = ['./config.js', './manifest.webmanifest'];
