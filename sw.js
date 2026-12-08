@@ -2,11 +2,11 @@
 // - ページ・config.js：ネット優先・無い／遅い（3秒）ときは前回の控え
 // - 字（Google Fonts）・アイコン：一度読めたものを控える
 // - GAS（予定）は控えない（アプリが localStorage に前回の分を持つ）
-const CACHE = 'daybook-v7';
+const CACHE = 'daybook-v8';
 const PAGE = './';
 const WAIT_MS = 3000;
 const CORE = ['./config.js', './manifest.webmanifest'];
-const OPTIONAL = ['./icon-192.png', './icon-512.png', './icon-maskable-512.png', './favicon-32.png', './apple-touch-icon.png'];
+const OPTIONAL = ['./icon-192-r.png', './icon-512-r.png', './icon-maskable-512-r.png', './favicon-32.png', './apple-touch-icon-r.png'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then(async (c) => {
