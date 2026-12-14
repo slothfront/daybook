@@ -176,13 +176,70 @@ button.ev{width:100%;text-align:left}button.ev:active{background:var(--hair)}
 .d3col.off{background-color:#E6ECE8}
 .dh .tag.off{color:var(--mu)}
 .mnote{margin:8px 18px 0;font-size:11px;color:var(--mu);line-height:1.6}
+/* ノート（2026-12-14 DAYNOTEをまとめた） */
+.nnav{display:flex;gap:6px}.nnav button{width:42px;height:42px;border-radius:50%;border:2px solid var(--line);background:#fff;font-size:18px;font-weight:700}
+#note .meta{line-height:1.9}#note .meta .chip{margin-left:4px}
+.nc{padding:4px 16px 14px}
+.card.nc h2{margin:10px 0 8px;justify-content:flex-start}
+.nc h2 .tm{font-size:20px;color:var(--tx);font-weight:700;letter-spacing:-.02em}.nc h2 .tm:empty{display:none}
+.nc h2 .chip{margin-left:auto}
+.nadd{display:flex;gap:8px;align-items:flex-end;margin-bottom:4px}
+.nadd textarea,#nAbWhy,#nAbNo{font:inherit;font-size:15px;border:1.5px solid rgba(19,34,28,.25);border-radius:14px;padding:9px 12px;background:var(--bg2);line-height:1.5}
+.nadd textarea{flex:1;min-width:0;resize:vertical}
+.nbtn{background:var(--tx);color:#fff;border-radius:14px;padding:10px 14px;font-weight:700;font-size:13.5px;white-space:nowrap}
+ul.nl{list-style:none;margin:4px 0 0;padding:0}
+ul.nl li{display:flex;gap:8px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--hair)}ul.nl li:first-child{border-top:0}
+.b2t{flex:none;font-size:11px;font-weight:700;border-radius:20px;padding:4px 9px;border:1.5px solid var(--ac);color:var(--ac);background:#fff;margin-top:1px}.b2t.on{background:var(--ac);color:#fff}
+.ntx{flex:1;min-width:0;font-size:14.5px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;cursor:pointer}.ntx small{display:block;font-size:11.5px;color:var(--mu)}
+.nx{flex:none;font-size:18px;color:var(--mu);padding:0 4px;line-height:1.4}
+.nempty{font-size:13px;color:var(--mu)}
+#nMsg{width:100%;font:inherit;font-size:14px;line-height:1.7;background:var(--bg2);border:1.5px solid rgba(19,34,28,.25);border-radius:16px;padding:10px 12px;resize:vertical}
+.nrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.nrow button{border:2px solid var(--line);background:#fff;border-radius:14px;padding:8px 12px;font-weight:700;font-size:13px}.nrow button.go{background:var(--ac);border-color:var(--ac);color:#fff}
+.nsub{font-size:12.5px;font-weight:600;color:var(--mu);margin:16px 0 6px;display:flex;align-items:center;gap:8px}.nsub .chip{margin-left:auto}
+.nab{display:grid;gap:8px}.nab label{font-size:12px;font-weight:600;color:var(--mu)}
+.nab .r{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+#nAbNo{width:84px;font-family:Sora,sans-serif;font-weight:700;font-size:18px;padding:7px 10px}#nAbWhy{width:100%}
+.nseg{display:flex;gap:5px;flex-wrap:wrap}.nseg button{border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:7px 10px;font-weight:700;font-size:13px;min-width:40px}.nseg button.on{background:var(--tx);color:#fff}
+.nno{flex:none;min-width:30px;text-align:right;font-size:18px;font-weight:700}
+.sheet textarea{font:inherit;width:100%;padding:10px;border:2px solid var(--line);border-radius:12px;background:#fff;line-height:1.6;margin:4px 0}
+.set .blk{display:block}.set .blk textarea{display:block;width:100%;margin-top:6px;font:inherit;padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;background:#fff}
 @media (prefers-reduced-motion:no-preference){.ck.on{animation:pop .25s ease-out}@keyframes pop{50%{transform:scale(1.15)}}}
 </style>
 </head>
 <body>
 <div class="wrap" id="app"></div>
+<div class="wrap" id="note" hidden>
+  <div id="nTop"></div>
+  <section class="card nc" aria-labelledby="nHAll">
+    <h2 id="nHAll"><b class="tm" id="nT-all"></b>全体の打ち合わせ<span class="chip" id="nCAll">0件</span></h2>
+    <div class="nadd"><textarea id="nInAll" rows="2" placeholder="1件ずつ入れる（改行すると別の件になります）" aria-label="全体の打ち合わせ"></textarea><button type="button" class="nbtn" data-nadd="all">入れる</button></div>
+    <ul class="nl" id="nLAll"></ul>
+  </section>
+  <section class="card nc" aria-labelledby="nHGrade">
+    <h2 id="nHGrade"><b class="tm" id="nT-grade"></b>学年の打ち合わせ<span class="chip" id="nCGrade">0件</span></h2>
+    <div class="nadd"><textarea id="nInGrade" rows="2" placeholder="1件ずつ入れる（はじめから「2Bへ」が付きます）" aria-label="学年の打ち合わせ"></textarea><button type="button" class="nbtn" data-nadd="grade">入れる</button></div>
+    <ul class="nl" id="nLGrade"></ul>
+  </section>
+  <section class="card nc" aria-labelledby="nHMsg">
+    <h2 id="nHMsg"><b class="tm" id="nT-shr"></b>2Bへの朝の連絡（Teams）</h2>
+    <textarea id="nMsg" rows="6" placeholder="「2Bへ」を押した連絡から作れます" aria-label="2Bへの朝の連絡"></textarea>
+    <div class="nrow"><button type="button" id="nBuild">「2Bへ」の連絡で作る</button><button type="button" id="nCopy">コピー</button><button type="button" class="go" id="nShare">Teamsへ送る</button></div>
+    <div class="nsub">2Bの出欠の連絡<span class="chip" id="nCAb">0人</span></div>
+    <div class="nab">
+      <div class="r"><input type="number" id="nAbNo" inputmode="numeric" min="1" max="45" placeholder="番号" aria-label="出席番号">
+        <div class="nseg" id="nAbS"><button type="button" data-s="欠" class="on">欠席</button><button type="button" data-s="遅">遅刻</button><button type="button" data-s="早">早退</button><button type="button" data-s="公">公欠</button><button type="button" data-s="停">出停</button><button type="button" data-s="忌">忌引</button></div></div>
+      <div id="nAbPWrap"><label id="nAbPL">何限から来るか</label><div class="nseg" id="nAbP"></div></div>
+      <input type="text" id="nAbWhy" placeholder="理由（体調不良・通院など。名前は書かない）" aria-label="理由">
+      <div><button type="button" class="nbtn" id="nAbAdd">入れる</button></div>
+    </div>
+    <ul class="nl" id="nLAb"></ul>
+  </section>
+  <div style="height:24px"></div>
+</div>
 <nav class="tab" aria-label="画面">
   <button data-tab="today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3.5" y="4.5" width="17" height="16" rx="4"/><path d="M3.5 9.5h17M8 2.5v4M16 2.5v4"/></svg>今日</button>
+  <button data-tab="note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M8.5 8h7M8.5 12h7M8.5 16h4"/></svg>ノート</button>
   <button data-tab="tasks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><path d="M8 12.5l3 3 5-6"/></svg>タスク</button>
   <button data-tab="set"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg>設定</button>
 </nav>
@@ -473,7 +530,9 @@ function dropMissedZen() {
 }
 function render() {
   document.querySelectorAll('.tab button').forEach((b) => b.classList.toggle('on', b.dataset.tab === S.tab));
-  const app = document.getElementById('app');
+  const app = document.getElementById('app'), note = document.getElementById('note');
+  note.hidden = S.tab !== 'note'; app.hidden = S.tab === 'note';
+  if (S.tab === 'note') { nRender(); return; }
   if (!gas() || !LS('k')) { app.innerHTML = head() + setupCard(); bind(); return; }
   if (data) dropMissedZen();
   if (!data) { app.innerHTML = head() + `<section class="card"><div class="empty">予定を読んでいます。電波のある所で一度開くと、次からは電波が無くても前回の分が出ます。</div></section>`; bind(); return; }
@@ -570,7 +629,12 @@ function settings() {
   <p>合言葉：${LS('k') ? 'このスマホに残っています' : '<b>まだありません</b>（setupの「アプリを開くURL」を一度開く）'}</p>
   <label>GASのURL<input type="url" id="sGas" placeholder="https://script.google.com/…/exec" value="${esc(LS('gas') || '')}"></label>
   <p>空のままなら、アプリに入っているURLを使います。</p></div></section>
-  <section class="card"><div class="set"><p>DAYBOOK　予定の元はGoogleカレンダーです。タスクの✅・✖・〆の延長だけをここから書き込みます（予定の追加・変更は次の版）。</p></div></section><div style="height:24px"></div>`;
+  <section class="card"><h2><span>ノート（打ち合わせ・朝の連絡・欠席）</span></h2><div class="set">
+  <label>置き場のURL<input type="url" id="nGas" placeholder="https://script.google.com/…/exec" value="${esc(NS.get('dn-gas', ''))}"></label>
+  <p>出欠アプリと同じURLです。${NS.get('dn-gas', '') ? '' : NS.get('att-gas', '') ? '空のままなら、この端末の出欠アプリに入っているURLを使います。' : 'まだ入っていません。出欠アプリの設定と同じURLを貼ってください（入るまで、ノートはこの端末の中だけに残ります）。'}</p>
+  <label class="blk">朝の連絡の書き出し<textarea id="nHeadIn" rows="2">${esc(nOpts.head)}</textarea></label>
+  <label class="blk">朝の連絡の結び<textarea id="nTailIn" rows="2">${esc(nOpts.tail)}</textarea></label></div></section>
+  <section class="card"><div class="set"><p>DAYBOOK　予定の元はGoogleカレンダーです。タスクの✅・✖・〆の延長だけをここから書き込みます（予定の追加・変更は次の版）。ノートの中身は出欠と同じスプレッドシートの「連絡」のシートに入ります（どの端末でも同じ中身）。</p></div></section><div style="height:24px"></div>`;
 }
 
 // ===== 窓 =====
@@ -603,6 +667,10 @@ function openSheet(kind, id, fromHistory) {
     ${e.id && !e.doneMark ? `<div class="det" id="det">${detHtml(e.cal, e.id, date)}</div>` : ''}
     <div class="row"><button data-day-of="${date}">この日の予定を全部</button></div>`;
     if (e.id && !e.doneMark) loadDet(e.cal, e.id, date);
+  } else if (kind === 'nedit') {
+    const [sec, iid] = id.split('|'), k = nDay, it = (nNoteOf(k)[sec] || []).find((x) => x.id === iid); if (!it) return;
+    sh.innerHTML = `<h3>連絡を直す</h3><textarea id="nEd" rows="5" aria-label="連絡">${esc(it.t)}</textarea><div class="row"><button class="pri" data-ned="ok">決める</button><button data-ned="no">やめる</button></div>`;
+    sh.querySelectorAll('[data-ned]').forEach((b) => b.onclick = () => { const t = document.getElementById('nEd').value.trim(); closeSheet(); if (b.dataset.ned === 'ok' && t && t !== it.t) { it.t = t; nSaveNote(k); nRender(); } });
   } else if (kind === 'plan') {
     const p = planOf(today);
     sh.innerHTML = `<h3>今日の日課</h3><div class="sub">${p.manual ? '手で選んでいます' : `自動${p.from ? '（学校の予定「' + esc(p.from) + '」から）' : '（学校の予定に日課の手がかりが無いので平常）'}`}</div>
@@ -656,6 +724,10 @@ function bind() {
       const g = document.getElementById('sGas').value.trim(); if (g && !/^https:\/\/script\.google\.com\//.test(g)) { toast('GASのURL（https://script.google.com/…）を貼ってください'); return; } LS('gas', g); };
     document.querySelectorAll('#sFrom,#sTo,#sGas').forEach((el) => el.onchange = () => { save(); fetchData().then(render); });
   }
+  const ng = document.getElementById('nGas'); if (ng) {
+    ng.onchange = () => { const g = ng.value.trim(); if (g && !/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(g)) { toast('URLの形が違います（…/exec で終わるもの）'); return; } NS.set('dn-gas', g); toast('置き場のURLを入れました'); nSync(); };
+    document.querySelectorAll('#nHeadIn,#nTailIn').forEach((el) => el.onchange = () => { nOpts = Object.assign(nOpts, { head: document.getElementById('nHeadIn').value.trim(), tail: document.getElementById('nTailIn').value.trim() }); NS.set('dn-opts', nOpts); });
+  }
 }
 function go(tab, fromHistory) {
   if (S.sheet) closeSheet(true);
@@ -666,6 +738,7 @@ function go(tab, fromHistory) {
 document.getElementById('veil').onclick = () => closeSheet();
 addEventListener('popstate', (e) => {
   const st = e.state || { tab: 'today' };
+  if (st.tab === 'note' && !st.sheet) { const k = st.nday || nToday(); if (k !== nDay) { nDay = k; if (S.tab === 'note' && !S.sheet) nRender(); } }
   if (S.sheet && !st.sheet) { closeSheet(true); if (st.tab !== S.tab) go(st.tab, true); return; }
   if (st.sheet) { if (st.tab !== S.tab) go(st.tab, true); openSheet(st.sheet.kind, st.sheet.id, true); return; }
   go(st.tab || 'today', true);
@@ -708,17 +781,198 @@ function pullToRefresh(onRefresh) {
 pullToRefresh(async () => {
   await Promise.race([flush(), new Promise((r) => setTimeout(r, 5000))]);   // ①送れていない操作を送る
   await Promise.race([fetchData(), new Promise((r) => setTimeout(r, 6000))]);   // ②予定を取り直す
+  await Promise.race([nSync(), new Promise((r) => setTimeout(r, 6000))]);   // ②' ノートを送る・取り直す
   try { const reg = await navigator.serviceWorker.getRegistration(); if (reg) await reg.update(); } catch (e) {}   // ③新しい版
   location.reload();   // ④開き直す
 });
+
+// ===== ノート（2026-12-14 DAYNOTEをまとめた・本人選択 B2／K1／N1） =====
+// 全体・学年の打ち合わせ／2Bへの朝の連絡（Teams）／2Bの出欠の連絡（出欠アプリの担任にも入る）。置き場＝出欠のGAS（DAYNOTEと同じ「連絡」のシート）
+// 端末の中身は DAYNOTE と同じ名前（dn-）で持つ＝同じ slothfront.github.io なので、DAYNOTE で入れた分もそのまま出る
+// 名前は置かない（欠席は出席番号だけ）。やることはタスクに一本化する（タスクを作るのは次の段）
+const NS = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
+};
+const N_SNAME = { 欠: '欠席', 遅: '遅刻', 早: '早退', 公: '公欠', 停: '出停', 忌: '忌引' };
+const N_WHOLE = ['欠', '公', '停', '忌'];   // 1日まるごと（限を選ばない）
+let nNotes = NS.get('dn-notes', {});      // 日付 → { at, all:[{id,t,b}], grade:[…], absent:[{id,no,s,p,why}], msg, memo }
+let nQueue = NS.get('dn-queue', {});      // 送るもの：'n:日付'（'t'・'i:日付' は DAYNOTE の残り＝そのまま送る）
+let nAbsq = NS.get('dn-absq', []);        // 出欠へ送る欠席
+let nOpts = Object.assign({ head: 'おはようございます。今日の連絡です。', tail: '' }, NS.get('dn-opts', {}));
+const nGas = () => NS.get('dn-gas', '') || NS.get('att-gas', '');
+const nToday = () => ymd(nowD());
+let nDay = nToday();
+const nUid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const nNoteOf = (k, make) => nNotes[k] || (make ? (nNotes[k] = { at: 0, all: [], grade: [], absent: [], msg: '', memo: '' }) : { all: [], grade: [], absent: [], msg: '', memo: '' });
+function nSaveNote(k) { const n = nNoteOf(k, true); n.at = Date.now(); NS.set('dn-notes', nNotes); nQueue['n:' + k] = n.at; NS.set('dn-queue', nQueue); nLater(); }
+const nToast = (msg, undo) => toast(msg, undo ? '元に戻す' : '', undo);
+
+// 見出しの時刻＝その日の日課（打合せの始まり＝全体・終わり＝学年・SHR）。日課が無い日（土日・授業なし）は時刻を出さない
+function nTimes(k) {
+  const p = PLANS[planOf(k).plan], its = p ? p.items : [];
+  const mt = its.find((x) => x[0] === '打合せ'), shr = its.find((x) => x[0] === 'SHR');
+  return { all: mt ? mt[1] : '', grade: mt ? mt[2] : '', shr: shr ? shr[1] : '' };
+}
+function nRender() {
+  const k = nDay, t = nTimes(k), n = nNoteOf(k), isT = k === nToday();
+  document.getElementById('nTop').innerHTML = `<div class="top"><div class="big">${Number(k.slice(8))}<span>${Number(k.slice(5, 7))}月 ${wd(k)}曜日</span></div>
+    <div class="nnav"><button type="button" data-nday="-1" aria-label="前の日">‹</button><button type="button" data-nday="1" aria-label="次の日">›</button></div></div>
+    <div class="meta">${isT ? 'ノート' : k < nToday() ? 'ノート・前の日' : 'ノート・先の日'}${isT ? '' : '　<button type="button" class="chip" data-nday="0">今日へ</button>'}<br><span id="nSt"></span></div>`;
+  for (const [sec, tm] of [['all', t.all], ['grade', t.grade], ['shr', t.shr]]) document.getElementById('nT-' + sec).textContent = tm;
+  for (const [sec, lid, cid] of [['all', 'nLAll', 'nCAll'], ['grade', 'nLGrade', 'nCGrade']]) {
+    const a = n[sec] || [];
+    document.getElementById(cid).textContent = a.length + '件';
+    document.getElementById(lid).innerHTML = a.length ? a.map((x) => `<li data-sec="${sec}" data-id="${esc(x.id)}">
+      <button type="button" class="b2t${x.b ? ' on' : ''}" data-b aria-pressed="${x.b ? 'true' : 'false'}">2Bへ</button>
+      <div class="ntx" data-ed>${esc(x.t)}</div>
+      <button type="button" class="nx" data-del aria-label="消す">✕</button></li>`).join('') : '<li class="nempty">まだありません</li>';
+  }
+  const ab = n.absent || [];
+  document.getElementById('nCAb').textContent = ab.length + '人';
+  document.getElementById('nLAb').innerHTML = ab.length ? ab.slice().sort((a, b) => a.no - b.no).map((x) => {
+    const wait = nAbsq.some((q) => q.id === x.id);
+    return `<li data-ab="${esc(x.id)}"><span class="nno">${x.no}</span><div class="ntx">${N_SNAME[x.s] || x.s}${x.p ? `（${x.p}限${x.s === '早' ? 'まで' : 'から'}）` : x.s === '遅' ? '（何限からか未定）' : ''}${x.why ? '　' + esc(x.why) : ''}<small>${!nGas() ? '置き場のURLが無いので、出欠アプリには入っていません' : wait ? '出欠アプリへ まだ送れていません' : '出欠アプリの担任に入れました'}</small></div>
+      <button type="button" class="nx" data-abdel aria-label="消す">✕</button></li>`;
+  }).join('') : '<li class="nempty">まだありません</li>';
+  const m = document.getElementById('nMsg'); if (document.activeElement !== m) m.value = n.msg || '';
+  nStatus();
+}
+function nGoDay(k, fromHistory) {
+  nDay = k; nRender(); scrollTo({ top: 0 });
+  if (!fromHistory) history.pushState({ tab: 'note', nday: k }, '');
+}
+document.getElementById('note').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-nday]'); if (!b) return;
+  const v = Number(b.dataset.nday);
+  if (v === 0) { if (nDay !== nToday()) nGoDay(nToday()); return; }
+  nGoDay(addD(nDay, v));
+});
+
+// 打ち合わせ（改行すると別の件・学年ははじめから「2Bへ」＝本人 2026-12-14「学年の打ち合わせはクラスへの連絡事項が多い」）
+function nAddItems(sec) {
+  const box = document.getElementById(sec === 'all' ? 'nInAll' : 'nInGrade'), lines = box.value.split(/\n+/).map((t) => t.trim()).filter(Boolean);
+  if (!lines.length) { box.focus(); return; }
+  const n = nNoteOf(nDay, true); n[sec] = n[sec] || [];
+  for (const t of lines) n[sec].push({ id: nUid(), t, b: sec === 'grade' ? 1 : 0 });
+  box.value = ''; nSaveNote(nDay); nRender();
+}
+document.querySelectorAll('[data-nadd]').forEach((b) => b.onclick = () => nAddItems(b.dataset.nadd));
+for (const lid of ['nLAll', 'nLGrade']) {
+  document.getElementById(lid).addEventListener('click', (e) => {
+    const li = e.target.closest('li[data-id]'); if (!li) return;
+    const n = nNoteOf(nDay, true), a = n[li.dataset.sec], i = a.findIndex((x) => x.id === li.dataset.id); if (i < 0) return;
+    const x = a[i], k = nDay;
+    if (e.target.closest('[data-b]')) { x.b = x.b ? 0 : 1; nSaveNote(k); nRender(); }
+    else if (e.target.closest('[data-del]')) { a.splice(i, 1); nSaveNote(k); nRender(); nToast('消しました', () => { a.splice(i, 0, x); nSaveNote(k); nRender(); }); }
+    else if (e.target.closest('[data-ed]')) openSheet('nedit', li.dataset.sec + '|' + x.id);
+  });
+}
+
+// 2Bへの朝の連絡
+function nBuildMsg() {
+  const n = nNoteOf(nDay), pick = [...(n.all || []), ...(n.grade || [])].filter((x) => x.b).map((x) => '・' + x.t);
+  return [nOpts.head, pick.join('\n'), nOpts.tail].filter((t) => t && t.trim()).join('\n\n');
+}
+let nMsgT = 0;
+document.getElementById('nMsg').addEventListener('input', () => { const k = nDay; clearTimeout(nMsgT); nMsgT = setTimeout(() => { nNoteOf(k, true).msg = document.getElementById('nMsg').value; nSaveNote(k); }, 600); });
+document.getElementById('nBuild').onclick = () => {
+  const n = nNoteOf(nDay, true), m = document.getElementById('nMsg'), old = m.value, t = nBuildMsg(), k = nDay;
+  if (![...(n.all || []), ...(n.grade || [])].some((x) => x.b)) { nToast('「2Bへ」を押した連絡がありません'); return; }
+  n.msg = t; m.value = t; nSaveNote(k);
+  if (old.trim() && old !== t) nToast('作り直しました', () => { n.msg = old; if (nDay === k) m.value = old; nSaveNote(k); });
+};
+async function nCopy(t) {
+  try { await navigator.clipboard.writeText(t); return true; } catch (e) {}
+  const a = document.createElement('textarea'); a.value = t; a.style.position = 'fixed'; a.style.opacity = '0'; document.body.appendChild(a); a.select();
+  let ok = false; try { ok = document.execCommand('copy'); } catch (e) {} a.remove(); return ok;
+}
+document.getElementById('nCopy').onclick = async () => { const t = document.getElementById('nMsg').value.trim(); if (!t) { nToast('連絡の文がありません'); return; } nToast(await nCopy(t) ? 'コピーしました。Teamsに貼ってください' : 'コピーできませんでした。文を長押しして選んでください'); };
+document.getElementById('nShare').onclick = async () => {
+  const t = document.getElementById('nMsg').value.trim(); if (!t) { nToast('連絡の文がありません'); return; }
+  if (navigator.share) { try { await navigator.share({ text: t }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+  nToast(await nCopy(t) ? 'この端末では送り先を選べないので、コピーしました。Teamsに貼ってください' : 'コピーできませんでした');
+};
+
+// 2Bの出欠の連絡（番号・区分・限・理由。担任の記録に1人ずつ入る＝その日のほかの番号は触らない）
+let nAbS = '欠', nAbP = 0;
+function nDrawAbP() {
+  document.getElementById('nAbPWrap').hidden = N_WHOLE.includes(nAbS);
+  document.getElementById('nAbPL').textContent = nAbS === '遅' ? '何限から来るか（分からなければ「未定」）' : '何限まで出て帰るか';
+  document.getElementById('nAbP').innerHTML = [1, 2, 3, 4, 5, 6, 7].map((p) => `<button type="button" data-p="${p}" class="${nAbP === p ? 'on' : ''}">${p}</button>`).join('') +
+    (nAbS === '遅' ? `<button type="button" data-p="0" class="${nAbP === 0 ? 'on' : ''}">未定</button>` : '');
+}
+document.getElementById('nAbS').onclick = (e) => { const b = e.target.closest('[data-s]'); if (!b) return; nAbS = b.dataset.s; nAbP = 0; document.querySelectorAll('#nAbS button').forEach((x) => x.classList.toggle('on', x === b)); nDrawAbP(); };
+document.getElementById('nAbP').onclick = (e) => { const b = e.target.closest('[data-p]'); if (!b) return; nAbP = Number(b.dataset.p); nDrawAbP(); };
+document.getElementById('nAbAdd').onclick = () => {
+  const no = Number(document.getElementById('nAbNo').value), k = nDay;
+  if (!(no >= 1 && no <= 45)) { nToast('番号を入れてください'); document.getElementById('nAbNo').focus(); return; }
+  if (nAbS === '早' && !nAbP) { nToast('何限まで出るかを選んでください'); return; }
+  const n = nNoteOf(k, true); n.absent = (n.absent || []).filter((x) => x.no !== no);   // 同じ番号は入れ替える
+  const x = { id: nUid(), no, s: nAbS, p: N_WHOLE.includes(nAbS) ? 0 : nAbP, why: document.getElementById('nAbWhy').value.trim().slice(0, 100) };
+  n.absent.push(x); nSaveNote(k);
+  if (nGas()) { nAbsq = nAbsq.filter((q) => !(q.d === k && q.no === no)); nAbsq.push({ id: x.id, d: k, no, s: x.s, p: x.p }); NS.set('dn-absq', nAbsq); nLater(); }
+  document.getElementById('nAbNo').value = ''; document.getElementById('nAbWhy').value = ''; nAbS = '欠'; nAbP = 0;
+  document.querySelectorAll('#nAbS button').forEach((b) => b.classList.toggle('on', b.dataset.s === '欠')); nDrawAbP(); nRender();
+};
+document.getElementById('nLAb').addEventListener('click', (e) => {
+  if (!e.target.closest('[data-abdel]')) return;
+  const li = e.target.closest('li[data-ab]'), k = nDay, n = nNoteOf(k, true), x = (n.absent || []).find((y) => y.id === li.dataset.ab); if (!x) return;
+  if (nGas() && !confirm(`${x.no}番の${N_SNAME[x.s]}を消します。出欠アプリの担任のこの日の${x.no}番の記録も消えます。`)) return;
+  n.absent = n.absent.filter((y) => y.id !== x.id); nSaveNote(k);
+  nAbsq = nAbsq.filter((q) => q.id !== x.id);
+  if (nGas()) nAbsq.push({ id: 'del' + x.id, d: k, no: x.no, s: '', p: 0 });
+  NS.set('dn-absq', nAbsq); nLater(); nRender();
+});
+
+// 置き場（出欠のGAS ?app=relay）とのやりとり
+let nSyncing = false, nErr = '', nAt = NS.get('dn-sync', 0), nLT = 0;
+const nUnsent = () => Object.keys(nQueue).length + nAbsq.length;
+function nLater() { clearTimeout(nLT); nLT = setTimeout(nSync, 1500); nStatus(); }
+function nStatus() {
+  const m = document.getElementById('nSt'); if (!m) return;
+  if (!nGas()) { m.textContent = 'この端末だけに残しています（置き場のURLは設定で）'; return; }
+  const t = nAt ? new Date(nAt) : null;
+  m.textContent = nSyncing ? 'やりとりしています…' : (nErr ? `うまくいきませんでした（${nErr}）。` : '') + (t ? `取り直した ${t.getMonth() + 1}/${t.getDate()} ${t.getHours()}:${String(t.getMinutes()).padStart(2, '0')}` : '') + (nUnsent() ? `・送れていない ${nUnsent()}件` : '');
+}
+async function nSync() {
+  const g = nGas();
+  if (!g || nSyncing) { nStatus(); return; }
+  nSyncing = true; nErr = ''; nStatus();
+  try {
+    const sent = Object.assign({}, nQueue), keys = Object.keys(sent), abs = nAbsq.slice();
+    if (keys.length || abs.length) {
+      const ink = NS.get('dn-ink', {});
+      const items = keys.map((k) => k === 't' ? { t: 'note', k: 'todo', v: NS.get('dn-todo', { at: 0, list: [] }) } : k.startsWith('i:') ? { t: 'ink', k: k.slice(2), v: ink[k.slice(2)] || { at: 0, pages: 1, s: [] } } : { t: 'note', k: k.slice(2), v: nNoteOf(k.slice(2)) })
+        .concat(abs.map((q) => ({ t: 'absent', d: q.d, no: q.no, s: q.s, p: q.p })));
+      const r = await fetch(g, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ items }) });
+      const j = await r.json(); if (!j.ok) throw new Error(j.error || '送れませんでした');
+      const inkOld = !(j.v >= 6);
+      for (const k of keys) if (nQueue[k] === sent[k] && !(k.startsWith('i:') && inkOld)) delete nQueue[k];   // 送っている間に変えた分は残す
+      nAbsq = nAbsq.filter((q) => !abs.some((a) => a.id === q.id));
+      NS.set('dn-queue', nQueue); NS.set('dn-absq', nAbsq);
+    }
+    const r = await fetch(g + (g.includes('?') ? '&' : '?') + 'app=relay', { cache: 'no-store' });
+    const j = await r.json(); if (!j.ok) throw new Error(j.error || '取り直せませんでした');
+    if (!j.notes) throw new Error('置き場が古い版です（連絡のシートがありません）');
+    for (const [k, v] of Object.entries(j.notes)) if (/^\d{4}-\d{2}-\d{2}$/.test(k) && !nQueue['n:' + k] && (!nNotes[k] || (v.at || 0) > (nNotes[k].at || 0))) nNotes[k] = v;
+    NS.set('dn-notes', nNotes);
+    nAt = Date.now(); NS.set('dn-sync', nAt);
+  } catch (e) { nErr = navigator.onLine === false ? '電波がありません' : (e.message || 'つながりません'); }
+  nSyncing = false;
+  if (S.tab === 'note') nRender();
+}
+addEventListener('online', nSync);
+nDrawAbP();
 
 // ===== はじめ =====
 history.replaceState({ tab: 'today' }, '');
 window.__fresh = true;
 render();
 flush().then(() => fetchData()).then(render);
+nSync();
 setInterval(() => { if (!document.hidden && !S.sheet) render(); }, 60000);
-document.addEventListener('visibilitychange', () => { if (!document.hidden) Object.keys(D3POS).forEach((k) => delete D3POS[k]); if (!document.hidden) flush().then(() => fetchData()).then(() => { if (!S.sheet) render(); }); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) Object.keys(D3POS).forEach((k) => delete D3POS[k]); if (!document.hidden) { if (S.tab === 'note' && !S.sheet && nDay !== nToday() && !(history.state && history.state.nday)) nDay = nToday(); nSync(); flush().then(() => fetchData()).then(() => { if (!S.sheet) render(); }); } });
 if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 </script>
 </body>
