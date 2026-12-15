@@ -204,6 +204,32 @@ ul.nl li{display:flex;gap:8px;align-items:flex-start;padding:8px 0;border-top:1p
 .nno{flex:none;min-width:30px;text-align:right;font-size:18px;font-weight:700}
 .sheet textarea{font:inherit;width:100%;padding:10px;border:2px solid var(--line);border-radius:12px;background:#fff;line-height:1.6;margin:4px 0}
 .set .blk{display:block}.set .blk textarea{display:block;width:100%;margin-top:6px;font:inherit;padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;background:#fff}
+/* メモ（2026-12-15 授業ごと・進度・手書き） */
+.mles h2{flex-wrap:wrap;row-gap:2px}.mper{font-size:13px;font-weight:700;color:var(--mu)}.mcls{font-size:17px;color:var(--tx)}.mrest{font-size:12px;color:var(--mu);font-weight:600;flex-basis:100%;margin-top:2px}
+.mles.off{opacity:.55}
+.mprev{display:flex;gap:10px;align-items:baseline;background:var(--bg2);border-radius:12px;padding:8px 12px;font-size:13.5px;line-height:1.55;margin-bottom:6px}
+.mprev b{flex:none;font-size:12px;color:var(--ac)}.mprev.none{display:block;color:var(--mu);font-size:12.5px}
+.mck{font-style:normal;font-weight:700;color:var(--ac);margin-left:6px;white-space:nowrap}
+.moth{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}.moth span{font-size:12px;border:1.5px solid var(--line);border-radius:10px;padding:4px 8px;line-height:1.45}
+.moth b{margin-right:5px}.moth small{color:var(--mu);margin-left:5px}
+.mlab{display:block;font-size:12px;font-weight:600;color:var(--mu);margin:10px 0 4px}
+.mprow{display:flex;gap:8px;align-items:stretch;margin-bottom:8px}
+.mprow input{flex:1;min-width:0;font:inherit;font-size:15px;border:1.5px solid rgba(19,34,28,.25);border-radius:14px;padding:9px 12px;background:var(--bg2)}
+.mok{flex:none;border:2px solid var(--line);background:#fff;border-radius:14px;padding:6px 10px;font-weight:700;font-size:15px;display:flex;align-items:center;gap:4px}
+.mok span{font-size:11.5px}.mok.on{background:var(--ac);border-color:var(--ac);color:#fff}
+.mles textarea{width:100%;font:inherit;font-size:14.5px;line-height:1.6;background:var(--bg2);border:1.5px solid rgba(19,34,28,.25);border-radius:14px;padding:9px 12px;resize:vertical}
+.mles .nrow{margin-top:6px}.mnone{font-size:13.5px;color:var(--mu);margin:6px 4px 14px}
+#inkv{position:fixed;inset:0;z-index:35;background:var(--bg);overflow:auto;padding:calc(10px + env(safe-area-inset-top,0px)) 12px calc(16px + env(safe-area-inset-bottom,0px))}
+body.inking{overflow:hidden}
+.ivh{display:flex;align-items:center;gap:10px;margin-bottom:8px}.ivh button{border:2px solid var(--line);background:#fff;border-radius:14px;padding:8px 12px;font-weight:700;font-size:13.5px}.ivh b{font-size:15px}
+.tools{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:2px 0 8px}
+.tools .nseg button[data-t="1"]{color:#1E56C8}.tools .nseg button[data-t="1"].on{background:#1E56C8;color:#fff;border-color:#1E56C8}
+.tools .mini{border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:7px 10px;font-weight:700;font-size:13px}.tools .mini:disabled{opacity:.4}
+.pg{display:flex;gap:4px;align-items:center;margin-left:auto}.pg b{font-family:Sora,sans-serif;font-size:14px;min-width:40px;text-align:center}
+.paper{position:relative;margin:0 auto;border:2px solid var(--line);border-radius:8px;background:#fff;touch-action:none;user-select:none;-webkit-user-select:none;overflow:hidden;
+  background-image:linear-gradient(#E3ECF7 1px,transparent 1px);background-size:100% var(--rule,32px)}
+.paper canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.ivnote{font-size:12px;color:var(--mu);line-height:1.7;margin:8px 0 0}
 @media (prefers-reduced-motion:no-preference){.ck.on{animation:pop .25s ease-out}@keyframes pop{50%{transform:scale(1.15)}}}
 </style>
 </head>
@@ -237,9 +263,25 @@ ul.nl li{display:flex;gap:8px;align-items:flex-start;padding:8px 0;border-top:1p
   </section>
   <div style="height:24px"></div>
 </div>
+<div class="wrap" id="memo" hidden>
+  <div id="mTop"></div>
+  <div id="mList"></div>
+  <div style="height:24px"></div>
+</div>
+<div id="inkv" hidden>
+  <div class="ivh"><button type="button" id="ivBack">閉じる</button><b id="ivT"></b></div>
+  <div class="tools">
+    <div class="nseg" id="inkTool"><button type="button" data-t="0" class="on" aria-pressed="true">黒</button><button type="button" data-t="1" aria-pressed="false">青</button><button type="button" data-t="e" aria-pressed="false">消す</button></div>
+    <button type="button" class="mini" id="inkUndo">元に戻す</button>
+    <span class="pg"><button type="button" class="mini" id="pgPrev" aria-label="前のページ">‹</button><b id="pgNo">1/1</b><button type="button" class="mini" id="pgNext" aria-label="次のページ">›</button><button type="button" class="mini" id="pgAdd">＋ページ</button></span>
+  </div>
+  <div class="paper" id="paper" data-noptr><canvas id="ink" aria-label="手書きのメモ"></canvas></div>
+  <p class="ivnote">手は軽く置き、ペンは少し立てて書くと線になります。「消す」は線をなぞると、その線ごと消えます。</p>
+</div>
 <nav class="tab" aria-label="画面">
   <button data-tab="today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3.5" y="4.5" width="17" height="16" rx="4"/><path d="M3.5 9.5h17M8 2.5v4M16 2.5v4"/></svg>今日</button>
   <button data-tab="note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M8.5 8h7M8.5 12h7M8.5 16h4"/></svg>ノート</button>
+  <button data-tab="memo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 7l3 3"/></svg>メモ</button>
   <button data-tab="tasks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><path d="M8 12.5l3 3 5-6"/></svg>タスク</button>
   <button data-tab="set"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg>設定</button>
 </nav>
@@ -411,7 +453,7 @@ async function fetchRange(from, n) {
     ranges[key] = { at: Date.now(), days: j.days };
     Object.keys(ranges).sort((a, b) => ranges[b].at - ranges[a].at).slice(12).forEach((k) => delete ranges[k]);
     LS('rng', ranges);
-    if (S.tab === 'today' && !S.sheet) render();
+    if ((S.tab === 'today' || S.tab === 'memo') && !S.sheet) render();
   } catch (e) {} finally { clearTimeout(t); delete rangeBusy[key]; }
 }
 // ---------- 予定の詳細（場所・説明欄）：押したときだけGASに聞く。読んだ分は覚えておき、電波が無くても出す ----------
@@ -531,8 +573,10 @@ function dropMissedZen() {
 function render() {
   document.querySelectorAll('.tab button').forEach((b) => b.classList.toggle('on', b.dataset.tab === S.tab));
   const app = document.getElementById('app'), note = document.getElementById('note');
-  note.hidden = S.tab !== 'note'; app.hidden = S.tab === 'note';
+  const memo = document.getElementById('memo');
+  note.hidden = S.tab !== 'note'; memo.hidden = S.tab !== 'memo'; app.hidden = S.tab === 'note' || S.tab === 'memo';
   if (S.tab === 'note') { nRender(); return; }
+  if (S.tab === 'memo') { mRender(); return; }
   if (!gas() || !LS('k')) { app.innerHTML = head() + setupCard(); bind(); return; }
   if (data) dropMissedZen();
   if (!data) { app.innerHTML = head() + `<section class="card"><div class="empty">予定を読んでいます。電波のある所で一度開くと、次からは電波が無くても前回の分が出ます。</div></section>`; bind(); return; }
@@ -633,7 +677,9 @@ function settings() {
   <label>置き場のURL<input type="url" id="nGas" placeholder="https://script.google.com/…/exec" value="${esc(NS.get('dn-gas', ''))}"></label>
   <p>出欠アプリと同じURLです。${NS.get('dn-gas', '') ? '' : NS.get('att-gas', '') ? '空のままなら、この端末の出欠アプリに入っているURLを使います。' : 'まだ入っていません。出欠アプリの設定と同じURLを貼ってください（入るまで、ノートはこの端末の中だけに残ります）。'}</p>
   <label class="blk">朝の連絡の書き出し<textarea id="nHeadIn" rows="2">${esc(nOpts.head)}</textarea></label>
-  <label class="blk">朝の連絡の結び<textarea id="nTailIn" rows="2">${esc(nOpts.tail)}</textarea></label></div></section>
+  <label class="blk">朝の連絡の結び<textarea id="nTailIn" rows="2">${esc(nOpts.tail)}</textarea></label>
+  <label>手書きを指でも書く<input type="checkbox" id="nFinger"${nOpts.finger ? ' checked' : ''} style="width:auto"></label>
+  <p>ふだんは指（大きい接触）を手のひらとして無視し、ペンだけで書きます。ペンが無いときだけ入れてください。</p></div></section>
   <section class="card"><div class="set"><p>DAYBOOK　予定の元はGoogleカレンダーです。タスクの✅・✖・〆の延長だけをここから書き込みます（予定の追加・変更は次の版）。ノートの中身は出欠と同じスプレッドシートの「連絡」のシートに入ります（どの端末でも同じ中身）。</p></div></section><div style="height:24px"></div>`;
 }
 
@@ -727,6 +773,7 @@ function bind() {
   const ng = document.getElementById('nGas'); if (ng) {
     ng.onchange = () => { const g = ng.value.trim(); if (g && !/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(g)) { toast('URLの形が違います（…/exec で終わるもの）'); return; } NS.set('dn-gas', g); toast('置き場のURLを入れました'); nSync(); };
     document.querySelectorAll('#nHeadIn,#nTailIn').forEach((el) => el.onchange = () => { nOpts = Object.assign(nOpts, { head: document.getElementById('nHeadIn').value.trim(), tail: document.getElementById('nTailIn').value.trim() }); NS.set('dn-opts', nOpts); });
+    document.getElementById('nFinger').onchange = (e) => { nOpts.finger = e.target.checked; NS.set('dn-opts', nOpts); };
   }
 }
 function go(tab, fromHistory) {
@@ -738,7 +785,9 @@ function go(tab, fromHistory) {
 document.getElementById('veil').onclick = () => closeSheet();
 addEventListener('popstate', (e) => {
   const st = e.state || { tab: 'today' };
-  if (st.tab === 'note' && !st.sheet) { const k = st.nday || nToday(); if (k !== nDay) { nDay = k; if (S.tab === 'note' && !S.sheet) nRender(); } }
+  if ((st.tab === 'note' || st.tab === 'memo') && !st.sheet) { const k = st.nday || nToday(); if (k !== nDay) { nDay = k; mBuilt = ''; if (S.tab === st.tab && !S.sheet) render(); } }
+  if (st.ink) { if (S.tab !== 'memo') go('memo', true); if (mInkK !== st.ink) mOpenInk(st.ink, true); return; }
+  if (mInkK) mCloseInk(true);
   if (S.sheet && !st.sheet) { closeSheet(true); if (st.tab !== S.tab) go(st.tab, true); return; }
   if (st.sheet) { if (st.tab !== S.tab) go(st.tab, true); openSheet(st.sheet.kind, st.sheet.id, true); return; }
   go(st.tab || 'today', true);
@@ -802,7 +851,7 @@ let nAbsq = NS.get('dn-absq', []);        // 出欠へ送る欠席
 let nOpts = Object.assign({ head: 'おはようございます。今日の連絡です。', tail: '' }, NS.get('dn-opts', {}));
 const nGas = () => NS.get('dn-gas', '') || NS.get('att-gas', '');
 const nToday = () => ymd(nowD());
-let nDay = nToday();
+let nDay = nToday(), nOld = false;
 const nUid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 const nNoteOf = (k, make) => nNotes[k] || (make ? (nNotes[k] = { at: 0, all: [], grade: [], absent: [], msg: '', memo: '' }) : { all: [], grade: [], absent: [], msg: '', memo: '' });
 function nSaveNote(k) { const n = nNoteOf(k, true); n.at = Date.now(); NS.set('dn-notes', nNotes); nQueue['n:' + k] = n.at; NS.set('dn-queue', nQueue); nLater(); }
@@ -839,8 +888,8 @@ function nRender() {
   nStatus();
 }
 function nGoDay(k, fromHistory) {
-  nDay = k; nRender(); scrollTo({ top: 0 });
-  if (!fromHistory) history.pushState({ tab: 'note', nday: k }, '');
+  nDay = k; if (S.tab === 'memo') mRender(true); else nRender(); scrollTo({ top: 0 });
+  if (!fromHistory) history.pushState({ tab: S.tab, nday: k }, '');
 }
 document.getElementById('note').addEventListener('click', (e) => {
   const b = e.target.closest('[data-nday]'); if (!b) return;
@@ -930,10 +979,12 @@ let nSyncing = false, nErr = '', nAt = NS.get('dn-sync', 0), nLT = 0;
 const nUnsent = () => Object.keys(nQueue).length + nAbsq.length;
 function nLater() { clearTimeout(nLT); nLT = setTimeout(nSync, 1500); nStatus(); }
 function nStatus() {
-  const m = document.getElementById('nSt'); if (!m) return;
+  for (const id of ['nSt', 'mSt']) { const m = document.getElementById(id); if (m) nStatus1(m); }
+}
+function nStatus1(m) {
   if (!nGas()) { m.textContent = 'この端末だけに残しています（置き場のURLは設定で）'; return; }
   const t = nAt ? new Date(nAt) : null;
-  m.textContent = nSyncing ? 'やりとりしています…' : (nErr ? `うまくいきませんでした（${nErr}）。` : '') + (t ? `取り直した ${t.getMonth() + 1}/${t.getDate()} ${t.getHours()}:${String(t.getMinutes()).padStart(2, '0')}` : '') + (nUnsent() ? `・送れていない ${nUnsent()}件` : '');
+  m.textContent = nSyncing ? 'やりとりしています…' : (nErr ? `うまくいきませんでした（${nErr}）。` : '') + (t ? `取り直した ${t.getMonth() + 1}/${t.getDate()} ${t.getHours()}:${String(t.getMinutes()).padStart(2, '0')}` : '') + (nUnsent() ? `・送れていない ${nUnsent()}件` : '') + (nOld ? '（授業ごとのメモは置き場の更新待ち）' : '');
 }
 async function nSync() {
   const g = nGas();
@@ -942,13 +993,14 @@ async function nSync() {
   try {
     const sent = Object.assign({}, nQueue), keys = Object.keys(sent), abs = nAbsq.slice();
     if (keys.length || abs.length) {
-      const ink = NS.get('dn-ink', {});
+      const ink = mInk;
       const items = keys.map((k) => k === 't' ? { t: 'note', k: 'todo', v: NS.get('dn-todo', { at: 0, list: [] }) } : k.startsWith('i:') ? { t: 'ink', k: k.slice(2), v: ink[k.slice(2)] || { at: 0, pages: 1, s: [] } } : { t: 'note', k: k.slice(2), v: nNoteOf(k.slice(2)) })
         .concat(abs.map((q) => ({ t: 'absent', d: q.d, no: q.no, s: q.s, p: q.p })));
       const r = await fetch(g, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ items }) });
       const j = await r.json(); if (!j.ok) throw new Error(j.error || '送れませんでした');
-      const inkOld = !(j.v >= 6);
-      for (const k of keys) if (nQueue[k] === sent[k] && !(k.startsWith('i:') && inkOld)) delete nQueue[k];   // 送っている間に変えた分は残す
+      const v = j.v || 0, keep = (k) => k.startsWith('i:') ? (v < 6 || (k.includes('_') && v < 8)) : k.startsWith('n:') && v < 8 && nNoteOf(k.slice(2)).les;
+      for (const k of keys) if (nQueue[k] === sent[k] && !keep(k)) delete nQueue[k];   // 送っている間に変えた分・置き場がまだ古い分は残す
+      nOld = keys.some(keep);
       nAbsq = nAbsq.filter((q) => !abs.some((a) => a.id === q.id));
       NS.set('dn-queue', nQueue); NS.set('dn-absq', nAbsq);
     }
@@ -957,13 +1009,237 @@ async function nSync() {
     if (!j.notes) throw new Error('置き場が古い版です（連絡のシートがありません）');
     for (const [k, v] of Object.entries(j.notes)) if (/^\d{4}-\d{2}-\d{2}$/.test(k) && !nQueue['n:' + k] && (!nNotes[k] || (v.at || 0) > (nNotes[k].at || 0))) nNotes[k] = v;
     NS.set('dn-notes', nNotes);
+    if (j.inks) {   // 手書き：置き場の方が新しいものだけ、1つずつ取り寄せる（1回8つまで・見ている日が先）
+      const want = Object.keys(j.inks).filter((k) => /^\d{4}-\d{2}-\d{2}(_\d{3,4})?$/.test(k) && !nQueue['i:' + k] && j.inks[k] > ((mInk[k] && mInk[k].at) || 0) && k !== mInkK)
+        .sort((a, b) => (a.startsWith(nDay) ? -1 : b.startsWith(nDay) ? 1 : b.localeCompare(a))).slice(0, 8);
+      for (const k of want) {
+        const r2 = await fetch(g + (g.includes('?') ? '&' : '?') + 'app=relay&ink=' + encodeURIComponent(k), { cache: 'no-store' });
+        const j2 = await r2.json(); if (j2.ok && j2.ink && !nQueue['i:' + k] && k !== mInkK) { mInk[k] = j2.ink; delete inkDec[k]; }
+      }
+      inkStore();
+    }
     nAt = Date.now(); NS.set('dn-sync', nAt);
   } catch (e) { nErr = navigator.onLine === false ? '電波がありません' : (e.message || 'つながりません'); }
   nSyncing = false;
-  if (S.tab === 'note') nRender();
+  if (S.tab === 'note') nRender(); else if (S.tab === 'memo' && !mInkK) mRender();
 }
 addEventListener('online', nSync);
 nDrawAbP();
+
+// ===== メモ（2026-12-15 DAYNOTEのメモをまとめた・第2段） =====
+// 本人「メモはメモだけのページにしたい」「授業のメモに進度記入欄が欲しい」→S1 授業ごとに区切る・進度は自由な1行・全部おわったら✓・R1 前回を出す
+// 1日分の連絡（dn-notes）に les＝{ 開始HHMM: { t 予定名, c クラス科目, m メモ, p 進度, ok } }。授業のない時間は「そのほか」＝これまでの memo
+// 手書き（dn-ink）のキー＝「日付_HHMM」（授業）／「日付」（そのほか＝DAYNOTEで書いた分もここに出る）。置き場は出欠のGAS v8
+let mInk = NS.get('dn-ink', {});
+const mKey = (start) => String(start || '').replace(':', '').padStart(4, '0');
+const mHm = (t) => Number(t.slice(0, 2)) + ':' + t.slice(2);
+const mCls = (title) => ((String(title).match(/(2[A-D]|3C)\S*/) || [])[0] || String(title).split(/\s/)[0]).slice(0, 20);
+const mSubj = (c) => c.replace(/^(2[A-D]|3C)/, '');
+const mClass = (c) => (c.match(/^(2[A-D]|3C)/) || [''])[0];
+function mPeriod(k, start) {
+  const p = PLANS[planOf(k).plan], it = p && p.items.find((x) => /限/.test(x[0]) && Math.abs(min(x[1]) - min(start)) <= 10);
+  return it ? it[0] : '';
+}
+function mLessons(k) {   // その日の自分の授業（授業カレンダー）＋書いてある分
+  const d = dayOf(k), n = nNoteOf(k), out = {};
+  if (d) d.events.filter((e) => e.cal === 'lesson' && !e.all && e.start).forEach((e) => { out[mKey(e.start)] = { t: e.title, c: mCls(e.title), start: e.start, off: !!(e.off || e.gray) }; });
+  for (const [t, x] of Object.entries(n.les || {})) if (!out[t]) out[t] = { t: x.t || x.c, c: x.c || mCls(x.t || ''), start: mHm(t) };
+  return Object.keys(out).sort().map((t) => Object.assign({ key: t }, out[t]));
+}
+const mDays = () => Object.keys(nNotes).filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d)).sort().reverse();
+function mPrev(k, t, c) {   // 同じクラスの前の授業の進度
+  for (const d of mDays()) {
+    if (d > k) continue;
+    const les = nNotes[d].les || {};
+    for (const tt of Object.keys(les).sort().reverse()) {
+      if (d === k && tt >= t) continue;
+      const x = les[tt]; if (x.c === c && (x.p || x.ok)) return Object.assign({}, x, { d, tk: tt });
+    }
+  }
+  return null;
+}
+function mOthers(k, c) {   // 同じ科目のほかのクラスの、いちばん新しい進度
+  const s = mSubj(c), out = {};
+  if (!s) return [];
+  for (const d of mDays()) {
+    if (d > k) continue;
+    const les = nNotes[d].les || {};
+    for (const tt of Object.keys(les).sort().reverse()) {
+      const x = les[tt]; if (!x.c || x.c === c || mSubj(x.c) !== s || out[x.c] || !(x.p || x.ok)) continue;
+      out[x.c] = Object.assign({ d }, x);
+    }
+  }
+  return Object.values(out).sort((a, b) => a.c.localeCompare(b.c));
+}
+const mInkN = (ik) => ((mInk[ik] || {}).s || []).length;
+function mCard(k, L) {
+  const n = nNoteOf(k), x = (n.les || {})[L.key] || {}, per = mPeriod(k, L.start), rest = String(L.t).replace(L.c, '').trim();
+  const pv = mPrev(k, L.key, L.c), ot = mOthers(k, L.c), ik = k + '_' + L.key, ic = mInkN(ik);
+  const prev = pv ? `<div class="mprev"><b>前回</b><span>${md(pv.d)}（${wd(pv.d)}）${esc(mPeriod(pv.d, mHm(pv.tk)) || mHm(pv.tk))}　${esc(pv.p || '')}${pv.ok ? '<i class="mck">✓ 全部おわった</i>' : ''}</span></div>`
+    : '<div class="mprev none">前回の進度はまだありません</div>';
+  const oth = ot.length ? `<div class="moth">${ot.map((o) => `<span><b>${esc(mClass(o.c) || o.c)}</b>${esc(o.p || '')}${o.ok ? ' ✓' : ''}<small>${md(o.d)}</small></span>`).join('')}</div>` : '';
+  return `<section class="card nc mles${L.off ? ' off' : ''}" data-mk="${L.key}">
+    <h2><b class="tm">${esc(mHm(L.key))}</b><span class="mper">${esc(per)}</span><b class="mcls">${esc(L.c)}</b>${rest ? `<small class="mrest">${esc(rest)}</small>` : ''}</h2>
+    ${prev}${oth}
+    <label class="mlab" for="mp-${L.key}">今日の進度</label>
+    <div class="mprow"><input type="text" id="mp-${L.key}" data-f="p" value="${esc(x.p || '')}" placeholder="どこまで進んだか（1行）" autocomplete="off">
+      <button type="button" class="mok${x.ok ? ' on' : ''}" data-ok aria-pressed="${x.ok ? 'true' : 'false'}">✓<span>全部おわった</span></button></div>
+    <textarea data-f="m" rows="3" placeholder="この授業のメモ" aria-label="${esc(L.c)}のメモ">${esc(x.m || '')}</textarea>
+    <div class="nrow"><button type="button" data-ink="${ik}">手書き${ic ? `（${ic}）` : ''}</button></div>
+  </section>`;
+}
+let mBuilt = '';
+function mRender(force) {
+  const k = nDay, isT = k === nToday(), box = document.getElementById('mList');
+  document.getElementById('mTop').innerHTML = `<div class="top"><div class="big">${Number(k.slice(8))}<span>${Number(k.slice(5, 7))}月 ${wd(k)}曜日</span></div>
+    <div class="nnav"><button type="button" data-nday="-1" aria-label="前の日">‹</button><button type="button" data-nday="1" aria-label="次の日">›</button></div></div>
+    <div class="meta">${isT ? 'メモ' : k < nToday() ? 'メモ・前の日' : 'メモ・先の日'}${isT ? '' : '　<button type="button" class="chip" data-nday="0">今日へ</button>'}<br><span id="mSt"></span></div>`;
+  nStatus();
+  if (!force && box.contains(document.activeElement) && mBuilt === k) return;   // 打ち込み中は描き直さない
+  if (!dayOf(k) && gas() && LS('k')) daysFor(k, 1);   // 予定を読んでいない日は読みに行く（読めたら描き直す）
+  const ls = mLessons(k), n = nNoteOf(k), oc = mInkN(k);
+  box.innerHTML = (ls.length ? ls.map((L) => mCard(k, L)).join('') : `<p class="mnone">${dayOf(k) ? 'この日は授業がありません' : '授業の予定を読んでいます（電波が無いときは、書いた授業だけが出ます）'}</p>`) +
+    `<section class="card nc mles" data-mk="x"><h2>そのほか<small class="mrest">授業のない時間</small></h2>
+      <textarea data-f="m" rows="5" placeholder="その日のメモ" aria-label="そのほかのメモ">${esc(n.memo || '')}</textarea>
+      <div class="nrow"><button type="button" data-ink="${k}">手書き${oc ? `（${oc}）` : ''}</button></div></section>`;
+  mBuilt = k;
+}
+document.getElementById('memo').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-nday]');
+  if (b) { const v = Number(b.dataset.nday); if (v === 0) { if (nDay !== nToday()) nGoDay(nToday()); } else nGoDay(addD(nDay, v)); return; }
+  const ok = e.target.closest('[data-ok]');
+  if (ok) { const k = nDay, x = mLes(k, ok.closest('[data-mk]').dataset.mk); x.ok = x.ok ? 0 : 1; ok.classList.toggle('on', !!x.ok); ok.setAttribute('aria-pressed', x.ok ? 'true' : 'false'); nSaveNote(k); return; }
+  const ib = e.target.closest('[data-ink]'); if (ib) mOpenInk(ib.dataset.ink);
+});
+function mLes(k, t) {   // 書くときに、その授業の名前も残す（あとで予定が消えても前回に出せる）
+  const n = nNoteOf(k, true); n.les = n.les || {};
+  const L = mLessons(k).find((x) => x.key === t) || {};
+  const x = n.les[t] || (n.les[t] = { t: '', c: '', m: '', p: '', ok: 0 });
+  if (L.t) { x.t = L.t; x.c = L.c; }
+  return x;
+}
+const mTimers = {};
+function mSaveField(el) {
+  const sec = el.closest('[data-mk]'), f = el.dataset.f, k = nDay, t = sec.dataset.mk;
+  if (t === 'x') nNoteOf(k, true).memo = el.value.slice(0, 5000); else mLes(k, t)[f] = el.value.slice(0, f === 'p' ? 300 : 5000);
+  nSaveNote(k);
+}
+document.getElementById('memo').addEventListener('input', (e) => {
+  const el = e.target, sec = el.closest('[data-mk]'); if (!el.dataset.f || !sec) return;
+  const id = sec.dataset.mk + el.dataset.f;
+  clearTimeout(mTimers[id]); mTimers[id] = setTimeout(() => { delete mTimers[id]; mSaveField(el); }, 600);
+});
+document.getElementById('memo').addEventListener('focusout', (e) => {   // 離れたらすぐ残す
+  const el = e.target, sec = el.closest && el.closest('[data-mk]'); if (!el.dataset || !el.dataset.f || !sec) return;
+  const id = sec.dataset.mk + el.dataset.f; if (mTimers[id]) { clearTimeout(mTimers[id]); delete mTimers[id]; mSaveField(el); }
+});
+
+// ----- 手書き（DAYNOTEの決まりのまま。手のひらの見分け＝2026-12-13 Xiaomi Pad mini＋安いペンで測った値） -----
+//  ① 大きさが 0.030（px で知らせる端末は 30px）より大きい接触は無視　② 書いている間はほかの接触を無視　③ 途切れた線はつながない
+const PW = 1000, PH = 1300, THR = 0.030, THR_PX = 30, COLORS = ['#13221C', '#1E56C8'];
+let mInkK = null, inkTool = '0', inkPage = 0, undo = [], cur = null, scale = 1;
+const inkDec = {};
+const inkOf = (k) => mInk[k] || { at: 0, pages: 1, s: [] };
+function decode(t) { const a = t.split(',').map(Number); for (let i = 2; i < a.length; i++) a[i] += a[i - 2]; return a; }
+function encode(p) { const o = [p[0], p[1]]; for (let i = 2; i < p.length; i++) o.push(p[i] - p[i - 2]); return o.join(','); }
+const dec = (k) => inkDec[k] || (inkDec[k] = inkOf(k).s.map((x) => ({ c: x[0], p: decode(x[1]) })));
+function inkStore() { try { localStorage.setItem('dn-ink', JSON.stringify(mInk)); } catch (e) { toast('この端末の置き場がいっぱいです。古い日の手書きは置き場から取り直せます'); } }
+function inkSave() {
+  const k = mInkK, d = dec(k), o = mInk[k] || (mInk[k] = { at: 0, pages: 1, s: [] });
+  o.s = d.map((x) => [x.c, encode(x.p)]); o.at = Date.now();
+  inkStore(); nQueue['i:' + k] = o.at; NS.set('dn-queue', nQueue); nLater();
+}
+const cv = document.getElementById('ink'), cx = cv.getContext('2d'), paper = document.getElementById('paper');
+function inkFit() {
+  if (!mInkK) return;
+  const w0 = document.getElementById('inkv').clientWidth - 24, hMax = Math.max(360, innerHeight - 150);
+  const w = Math.min(w0, hMax * PW / PH), h = w * PH / PW, dpr = devicePixelRatio || 1;
+  paper.style.width = w + 'px'; paper.style.height = h + 'px'; paper.style.setProperty('--rule', (w / PW * 65) + 'px');
+  cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); scale = w / PW;
+  cx.setTransform(dpr * scale, 0, 0, dpr * scale, 0, 0); inkDraw();
+}
+function path(p, y0) {
+  cx.beginPath(); cx.moveTo(p[0], p[1] - y0);
+  if (p.length === 2) { cx.lineTo(p[0] + .5, p[1] - y0); return; }
+  for (let i = 2; i < p.length - 2; i += 2) cx.quadraticCurveTo(p[i], p[i + 1] - y0, (p[i] + p[i + 2]) / 2, (p[i + 1] + p[i + 3]) / 2 - y0);
+  cx.lineTo(p[p.length - 2], p[p.length - 1] - y0);
+}
+function stroke(k, y0) { cx.strokeStyle = COLORS[k.c] || COLORS[0]; cx.lineWidth = 3.2; cx.lineCap = 'round'; cx.lineJoin = 'round'; path(k.p, y0); cx.stroke(); }
+const onPage = (k, pg) => { for (let i = 1; i < k.p.length; i += 2) if (Math.floor(k.p[i] / PH) === pg) return true; return false; };
+function inkDraw() {
+  cx.clearRect(0, 0, PW, PH); const y0 = inkPage * PH;
+  for (const k of dec(mInkK)) if (onPage(k, inkPage)) stroke(k, y0);
+  if (cur && cur.ok && cur.p.length) stroke(cur, y0);
+}
+function inkBar() {
+  const pages = inkOf(mInkK).pages || 1; if (inkPage >= pages) inkPage = pages - 1;
+  document.getElementById('pgNo').textContent = `${inkPage + 1}/${pages}`;
+  document.getElementById('pgPrev').disabled = inkPage === 0; document.getElementById('pgNext').disabled = inkPage >= pages - 1;
+}
+function mOpenInk(ik, fromHistory) {
+  const [k, t] = ik.split('_'), L = t ? mLessons(k).find((x) => x.key === t) : null;
+  mInkK = ik; inkPage = 0; undo = []; cur = null;
+  document.getElementById('ivT').textContent = `${md(k)}（${wd(k)}）` + (t ? `${mPeriod(k, mHm(t)) || mHm(t)}　${L ? L.c : ''}` : '　そのほか');
+  document.getElementById('inkv').hidden = false; document.body.classList.add('inking');
+  inkBar(); inkFit();
+  if (!fromHistory) history.pushState({ tab: 'memo', nday: k, ink: ik }, '');
+}
+function mCloseInk(fromHistory) {
+  if (!mInkK) return;
+  mInkK = null; cur = null; document.getElementById('inkv').hidden = true; document.body.classList.remove('inking');
+  if (!fromHistory) history.back();
+  mRender(true);
+}
+document.getElementById('ivBack').onclick = () => mCloseInk();
+document.getElementById('inkTool').addEventListener('click', (e) => { const b = e.target.closest('[data-t]'); if (!b) return; inkTool = b.dataset.t; document.querySelectorAll('#inkTool [data-t]').forEach((x) => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); }); });
+document.getElementById('pgPrev').onclick = () => { if (inkPage > 0) { inkPage--; inkBar(); inkDraw(); } };
+document.getElementById('pgNext').onclick = () => { if (inkPage < (inkOf(mInkK).pages || 1) - 1) { inkPage++; inkBar(); inkDraw(); } };
+document.getElementById('pgAdd').onclick = () => { dec(mInkK); const o = mInk[mInkK] || (mInk[mInkK] = { at: 0, pages: 1, s: [] }); o.pages = Math.min(20, (o.pages || 1) + 1); inkPage = o.pages - 1; undo.push({ t: 'page' }); inkSave(); inkBar(); inkDraw(); };
+document.getElementById('inkUndo').onclick = () => {
+  const u = undo.pop(); if (!u) { toast('元に戻すものがありません'); return; }
+  const d = dec(mInkK);
+  if (u.t === 'add') { const i = d.indexOf(u.k); if (i >= 0) d.splice(i, 1); }
+  else if (u.t === 'del') d.push(...u.ks);
+  else if (u.t === 'page') { const o = mInk[mInkK]; if (o && o.pages > 1) o.pages--; }
+  inkSave(); inkBar(); inkDraw();
+};
+function pt(e) { const r = cv.getBoundingClientRect(); return [Math.round((e.clientX - r.left) / scale), Math.round((e.clientY - r.top) / scale) + inkPage * PH]; }
+const big = (e) => { if (e.pointerType !== 'touch' || nOpts.finger) return false; const s = Math.max(e.width || 0, e.height || 0); return s >= 1 ? s > THR_PX : s > THR; };
+function erase(p) {
+  const d = dec(mInkK), gone = d.filter((k) => { for (let i = 0; i < k.p.length; i += 2) if (Math.hypot(k.p[i] - p[0], k.p[i + 1] - p[1]) < 14) return true; return false; });
+  if (!gone.length) return; for (const k of gone) d.splice(d.indexOf(k), 1); cur.del.push(...gone); inkDraw();
+}
+cv.addEventListener('pointerdown', (e) => {
+  e.preventDefault();
+  if (cur || !mInkK) return;                        // ② 書いている間はほかを無視
+  if (big(e)) return;                               // ① 大きい接触（手のひら）
+  try { cv.setPointerCapture(e.pointerId); } catch (x) {}
+  const p = pt(e);
+  cur = { id: e.pointerId, c: inkTool === 'e' ? 0 : Number(inkTool), p: [p[0], p[1]], ok: true, er: inkTool === 'e', del: [] };
+  if (cur.er) erase(p); else inkDraw();
+});
+cv.addEventListener('pointermove', (e) => {
+  if (!cur || e.pointerId !== cur.id) return; e.preventDefault();
+  if (big(e)) { cur.ok = false; if (cur.er && cur.del.length) dec(mInkK).push(...cur.del); cur = null; inkDraw(); return; }   // 途中で大きくなった＝手のひら
+  const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
+  for (const ev of (evs.length ? evs : [e])) {
+    const p = pt(ev);
+    if (cur.er) { erase(p); continue; }
+    const n = cur.p.length; if (Math.hypot(p[0] - cur.p[n - 2], p[1] - cur.p[n - 1]) < 2) continue;
+    cur.p.push(p[0], p[1]);
+    cx.strokeStyle = COLORS[cur.c]; cx.lineWidth = 3.2; cx.lineCap = 'round'; cx.beginPath(); cx.moveTo(cur.p[n - 2], cur.p[n - 1] - inkPage * PH); cx.lineTo(p[0], p[1] - inkPage * PH); cx.stroke();
+  }
+});
+function inkEnd(e) {
+  if (!cur || e.pointerId !== cur.id) return;
+  const c = cur; cur = null;
+  if (c.er) { if (c.del.length) { undo.push({ t: 'del', ks: c.del }); inkSave(); } return; }
+  const k = { c: c.c, p: c.p.map((v, i) => i % 2 ? Math.max(0, v) : Math.max(0, Math.min(PW, v))) };
+  dec(mInkK).push(k); undo.push({ t: 'add', k }); inkSave(); inkDraw();
+}
+cv.addEventListener('pointerup', inkEnd); cv.addEventListener('pointercancel', inkEnd);
+cv.addEventListener('contextmenu', (e) => e.preventDefault());
+addEventListener('resize', () => inkFit());
 
 // ===== はじめ =====
 history.replaceState({ tab: 'today' }, '');
@@ -972,7 +1248,7 @@ render();
 flush().then(() => fetchData()).then(render);
 nSync();
 setInterval(() => { if (!document.hidden && !S.sheet) render(); }, 60000);
-document.addEventListener('visibilitychange', () => { if (!document.hidden) Object.keys(D3POS).forEach((k) => delete D3POS[k]); if (!document.hidden) { if (S.tab === 'note' && !S.sheet && nDay !== nToday() && !(history.state && history.state.nday)) nDay = nToday(); nSync(); flush().then(() => fetchData()).then(() => { if (!S.sheet) render(); }); } });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) Object.keys(D3POS).forEach((k) => delete D3POS[k]); if (!document.hidden) { if ((S.tab === 'note' || S.tab === 'memo') && !S.sheet && !mInkK && nDay !== nToday() && !(history.state && history.state.nday)) nDay = nToday(); nSync(); flush().then(() => fetchData()).then(() => { if (!S.sheet) render(); }); } });
 if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 </script>
 </body>
