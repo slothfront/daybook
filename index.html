@@ -204,6 +204,13 @@ ul.nl li{display:flex;gap:8px;align-items:flex-start;padding:8px 0;border-top:1p
 .nno{flex:none;min-width:30px;text-align:right;font-size:18px;font-weight:700}
 .sheet textarea{font:inherit;width:100%;padding:10px;border:2px solid var(--line);border-radius:12px;background:#fff;line-height:1.6;margin:4px 0}
 .set .blk{display:block}.set .blk textarea{display:block;width:100%;margin-top:6px;font:inherit;padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;background:#fff}
+/* タスクを足す（2026-12-15 第3段） */
+.addt{display:block;width:100%;border:2px dashed var(--line);background:#fff;border-radius:18px;padding:13px;font-weight:700;font-size:14.5px;margin:0 0 12px;color:var(--tx)}
+.task.tmp .ck{opacity:.35}.task.tmp .tt em{color:var(--mu)}
+.n2t{flex:none;font-size:11px;font-weight:700;border-radius:20px;padding:4px 8px;border:1.5px solid var(--line);background:#fff;margin-top:1px}
+.sheet .tad{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}.sheet .tad button{border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:8px 11px;font-weight:700;font-size:13px}.sheet .tad button.on{background:var(--tx);color:#fff;border-color:var(--tx)}
+.m1r{display:flex;gap:8px;align-items:center;padding:9px 0;border-top:1px solid var(--hair)}.m1r label{flex:1;display:flex;gap:8px;align-items:flex-start;font-size:14px;line-height:1.5}.m1r input{width:20px;height:20px;margin-top:2px;flex:none}
+.m1r select{flex:none;font:inherit;font-size:12.5px;border:1.5px solid var(--line);border-radius:10px;padding:5px 6px;background:#fff}
 /* メモ（2026-12-15 授業ごと・進度・手書き） */
 .mles h2{flex-wrap:wrap;row-gap:2px}.mper{font-size:13px;font-weight:700;color:var(--mu)}.mcls{font-size:17px;color:var(--tx)}.mrest{font-size:12px;color:var(--mu);font-weight:600;flex-basis:100%;margin-top:2px}
 .mles.off{opacity:.55}
@@ -345,14 +352,20 @@ async function post(body) {
     return await r.json();
   } finally { clearTimeout(t); }
 }
-async function flush() {   // 送れていない操作を順に送る
-  while (queue.length) {
-    let r;
-    try { r = await post(queue[0]); } catch (e) { return false; }   // 電波が無い → 残す
-    if (!r.ok) toast('送れませんでした：' + (r.error || ''));
-    queue.shift(); LS('q', queue);
-  }
-  return true;
+let flushing = null;
+function flush() {   // 送れていない操作を順に送る（同時に2つ走らせない＝2026-12-15）
+  if (flushing) return flushing;
+  flushing = (async () => {
+    while (queue.length) {
+      let r;
+      try { r = await post(queue[0]); } catch (e) { return false; }   // 電波が無い → 残す
+      if (!r.ok) toast('送れませんでした：' + (r.error || ''));
+      else if (queue[0].action === 'add' && !r.dup) toast(`${r.title} を足しました`);
+      queue.shift(); LS('q', queue);
+    }
+    return true;
+  })().finally(() => { flushing = null; });
+  return flushing;
 }
 // ===== タスクの操作（画面はすぐ変え、裏で送る） =====
 function act(a) {
@@ -374,6 +387,8 @@ function localApply(a, today) {
     const d = (data.doneToday || []).find((x) => x.id === a.id);
     data.doneToday = (data.doneToday || []).filter((x) => x.id !== a.id);
     if (d && d.back) { if (d.back.date && d.back.date > today) { const day = data.days.find((x) => x.date === d.back.date); if (day) day.events.unshift(Object.assign({ cal: 'task', task: true, all: true, title: d.back.name }, d.back)); } else data.tasks.push(d.back); }
+  } else if (a.action === 'add') {   // 送るまでは「番号まち」で出す
+    if (!data.tasks.some((x) => x.id === 'tmp-' + a.cid)) data.tasks.push({ id: 'tmp-' + a.cid, t: '', name: a.name, title: a.name, due: a.due || null, dueText: a.due ? '〆' + md(a.due) : '', late: 0, date: today, tmp: true });
   } else if (a.action === 'extend') {
     const t = data.tasks.find((x) => x.id === a.id);
     if (t) { t.dueText = '〆' + md(a.due); t.due = a.due; t.late = 0; let reg = addD(a.due, -5); if (reg < today) reg = today; if (reg > today) { data.tasks = data.tasks.filter((x) => x.id !== a.id); const day = data.days.find((x) => x.date === reg); if (day) day.events.unshift({ cal: 'task', task: true, all: true, id: t.id, t: t.t, title: t.name, dueText: t.dueText, name: t.name, date: reg }); } }
@@ -655,6 +670,7 @@ function today() {
   ${data.tasks.length > 5 ? `<button class="more" data-tab="tasks">ほか${data.tasks.length - 5}件</button>` : ''}</section>` + later + '<div style="height:24px"></div>';
 }
 function taskRow(t) {
+  if (t.tmp) return `<div class="task tmp"><span class="ck" aria-hidden="true"></span><span class="tt">${esc(t.name)}<em>番号まち（送ると付きます）${t.dueText ? '　' + esc(t.dueText) : '　〆なし'}</em></span></div>`;
   const lateTx = t.late > 0 ? `<b>${t.late}日過ぎ</b>` : '';
   return `<div class="task"><button class="ck" data-done="${esc(t.id)}" aria-label="${esc(t.t)} を完了にする"></button>
   <button class="tt" data-task="${esc(t.id)}">${esc(t.name)}<em class="${t.late > 0 ? 'late' : ''}">${esc(t.t)}${t.dueText ? '　' + esc(t.dueText) : '　〆なし'}${lateTx}</em></button></div>`;
@@ -662,7 +678,7 @@ function taskRow(t) {
 function tasksTab() {
   const fut = []; data.days.forEach((d) => d.events.filter((e) => e.task).forEach((e) => fut.push(Object.assign({ date: d.date }, e))));
   const done = (data.doneToday || []).map((x) => `<div class="done"><span>${esc(x.title)}</span><button data-undo="${esc(x.id)}">元に戻す</button></div>`).join('');
-  return `<section class="card"><h2><span>未完了</span><span>${data.tasks.length}件</span></h2>${data.tasks.map(taskRow).join('') || '<div class="empty">未完了のタスクはありません</div>'}</section>
+  return `<button class="addt" data-tadd="">＋ タスクを足す</button><section class="card"><h2><span>未完了</span><span>${data.tasks.length}件</span></h2>${data.tasks.map(taskRow).join('') || '<div class="empty">未完了のタスクはありません</div>'}</section>
   ${fut.length ? `<section class="card"><h2><span>これから出てくるタスク</span><span>${fut.length}件</span></h2>${fut.map((e) => `<div class="ev"><span class="s all">${md(e.date)}</span><span class="n">${esc(e.t)} ${esc(e.title)}<small>${esc(e.dueText || '〆なし')}</small></span></div>`).join('')}</section>` : ''}
   <section class="card"><h2><span>今日片付けた</span><span>${(data.doneToday || []).length}件</span></h2>${done || '<div class="empty">まだありません。□を押すと完了になります</div>'}</section><div style="height:24px"></div>`;
 }
@@ -713,6 +729,42 @@ function openSheet(kind, id, fromHistory) {
     ${e.id && !e.doneMark ? `<div class="det" id="det">${detHtml(e.cal, e.id, date)}</div>` : ''}
     <div class="row"><button data-day-of="${date}">この日の予定を全部</button></div>`;
     if (e.id && !e.doneMark) loadDet(e.cal, e.id, date);
+  } else if (kind === 'tadd') {
+    const fri = tFri(today), opts = [[today, '今日'], [addD(today, 1), `明日 ${md(addD(today, 1))}`], [fri, `金曜 ${md(fri)}`], ['pick', '日付'], ['', 'なし']];
+    sh.innerHTML = `<h3>タスクを足す</h3><div class="sub">今日の日付でタスクカレンダーに入ります。番号は送ったときに付きます（いちばん大きい番号＋1）</div>
+    <textarea id="taName" rows="2" maxlength="80" placeholder="何をするか" aria-label="タスクの名前">${esc(id || '')}</textarea>
+    <div class="sub" style="margin:10px 0 2px">〆（しめきり）</div>
+    <div class="tad" id="taDue">${opts.map(([v, l]) => `<button type="button" data-due="${v}"${v === '' ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"'}>${l}</button>`).join('')}</div>
+    <input type="date" id="taDate" min="${today}" aria-label="〆の日付" hidden>
+    <div class="row"><button class="pri" id="taOk">足す</button><button id="taNo">やめる</button></div>`;
+    let due = '';
+    sh.querySelector('#taDue').onclick = (e) => { const b = e.target.closest('[data-due]'); if (!b) return; due = b.dataset.due;
+      sh.querySelectorAll('#taDue button').forEach((x) => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      const d = document.getElementById('taDate'); d.hidden = due !== 'pick'; if (due === 'pick') d.focus(); };
+    sh.querySelector('#taNo').onclick = () => closeSheet();
+    sh.querySelector('#taOk').onclick = () => {
+      const name = document.getElementById('taName').value.replace(/\s+/g, ' ').trim(), d = due === 'pick' ? document.getElementById('taDate').value : due;
+      if (!name) { toast('何をするかを書いてください'); return; }
+      if (due === 'pick' && (!d || d < today)) { toast('〆の日付を選んでください（今日から先）'); return; }
+      closeSheet(); act({ action: 'add', cid: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name, due: d });
+    };
+  } else if (kind === 'm1') {
+    const td = NS.get('dn-todo', { at: 0, list: [] }), open = (td.list || []).filter((x) => !x.done), fri = tFri(today);
+    if (!open.length) { LS('m1done', 1); S.sheet = null; return; }
+    const sel = `<option value="">〆なし</option><option value="${today}">今日</option><option value="${addD(today, 1)}">明日</option><option value="${fri}">金曜 ${md(fri)}</option>`;
+    sh.innerHTML = `<h3>DAYNOTEのやること ${open.length}件</h3><div class="sub">やることはタスクにまとめます。タスクにするものに印を付けてください。<b>印の無いものは消えます</b>（DAYNOTEのやることは、この後は使いません）</div>
+    ${open.map((x, i) => `<div class="m1r"><label><input type="checkbox" data-m1="${i}"><span>${esc(x.t)}</span></label><select data-m1d="${i}" aria-label="〆">${sel}</select></div>`).join('')}
+    <div class="row"><button class="pri" id="m1Ok">印の分をタスクにして、残りを消す</button><button id="m1Later">あとで</button></div>`;
+    sh.querySelector('#m1Later').onclick = () => closeSheet();
+    sh.querySelector('#m1Ok').onclick = () => {
+      const pick = open.map((x, i) => ({ x, on: sh.querySelector(`[data-m1="${i}"]`).checked, due: sh.querySelector(`[data-m1d="${i}"]`).value })).filter((y) => y.on);
+      pick.forEach((y, i) => { const a = { action: 'add', cid: Date.now().toString(36) + i + Math.random().toString(36).slice(2, 6), name: y.x.t.replace(/\s+/g, ' ').trim().slice(0, 80), due: y.due }; queue.push(a); localApply(a, today); });
+      LS('q', queue);
+      const t2 = NS.get('dn-todo', { at: 0, list: [] }); t2.list = (t2.list || []).filter((x) => x.done); t2.at = Date.now();
+      NS.set('dn-todo', t2); nQueue.t = t2.at; NS.set('dn-queue', nQueue); nLater(); LS('m1done', 1);
+      closeSheet(); render(); toast(pick.length ? `${pick.length}件をタスクにしました。残りのやることは消しました` : 'やることを消しました');
+      flush().then((ok) => { if (ok) fetchData().then(render); });
+    };
   } else if (kind === 'nedit') {
     const [sec, iid] = id.split('|'), k = nDay, it = (nNoteOf(k)[sec] || []).find((x) => x.id === iid); if (!it) return;
     sh.innerHTML = `<h3>連絡を直す</h3><textarea id="nEd" rows="5" aria-label="連絡">${esc(it.t)}</textarea><div class="row"><button class="pri" data-ned="ok">決める</button><button data-ned="no">やめる</button></div>`;
@@ -755,6 +807,7 @@ function bind() {
   document.querySelectorAll('[data-task]').forEach((b) => b.onclick = () => openSheet('task', b.dataset.task));
   document.querySelectorAll('[data-undo]').forEach((b) => b.onclick = () => act({ action: 'undo', id: b.dataset.undo }));
   document.querySelectorAll('[data-sheet]').forEach((b) => b.onclick = () => openSheet(b.dataset.sheet));
+  document.querySelectorAll('[data-tadd]').forEach((b) => b.onclick = () => tAdd(b.dataset.tadd));
   document.querySelectorAll('[data-nkopen]').forEach((b) => b.onclick = () => { S.nkOpen = !S.nkOpen; render(); });
   document.querySelectorAll('[data-open]').forEach((b) => b.onclick = () => { S.open = !S.open; render(); });
   document.querySelectorAll('[data-view]').forEach((b) => b.onclick = () => { S.view = b.dataset.view; LS('view', S.view); Object.keys(D3POS).forEach((k) => delete D3POS[k]); render(); });
@@ -851,7 +904,7 @@ let nAbsq = NS.get('dn-absq', []);        // 出欠へ送る欠席
 let nOpts = Object.assign({ head: 'おはようございます。今日の連絡です。', tail: '' }, NS.get('dn-opts', {}));
 const nGas = () => NS.get('dn-gas', '') || NS.get('att-gas', '');
 const nToday = () => ymd(nowD());
-let nDay = nToday(), nOld = false;
+let nDay = nToday(), nOld = false, nPulled = false, m1Asked = false;
 const nUid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 const nNoteOf = (k, make) => nNotes[k] || (make ? (nNotes[k] = { at: 0, all: [], grade: [], absent: [], msg: '', memo: '' }) : { all: [], grade: [], absent: [], msg: '', memo: '' });
 function nSaveNote(k) { const n = nNoteOf(k, true); n.at = Date.now(); NS.set('dn-notes', nNotes); nQueue['n:' + k] = n.at; NS.set('dn-queue', nQueue); nLater(); }
@@ -875,6 +928,7 @@ function nRender() {
     document.getElementById(lid).innerHTML = a.length ? a.map((x) => `<li data-sec="${sec}" data-id="${esc(x.id)}">
       <button type="button" class="b2t${x.b ? ' on' : ''}" data-b aria-pressed="${x.b ? 'true' : 'false'}">2Bへ</button>
       <div class="ntx" data-ed>${esc(x.t)}</div>
+      <button type="button" class="n2t" data-totask>タスクへ</button>
       <button type="button" class="nx" data-del aria-label="消す">✕</button></li>`).join('') : '<li class="nempty">まだありません</li>';
   }
   const ab = n.absent || [];
@@ -912,6 +966,7 @@ for (const lid of ['nLAll', 'nLGrade']) {
     const li = e.target.closest('li[data-id]'); if (!li) return;
     const n = nNoteOf(nDay, true), a = n[li.dataset.sec], i = a.findIndex((x) => x.id === li.dataset.id); if (i < 0) return;
     const x = a[i], k = nDay;
+    if (e.target.closest('[data-totask]')) { tAdd(x.t); return; }
     if (e.target.closest('[data-b]')) { x.b = x.b ? 0 : 1; nSaveNote(k); nRender(); }
     else if (e.target.closest('[data-del]')) { a.splice(i, 1); nSaveNote(k); nRender(); nToast('消しました', () => { a.splice(i, 0, x); nSaveNote(k); nRender(); }); }
     else if (e.target.closest('[data-ed]')) openSheet('nedit', li.dataset.sec + '|' + x.id);
@@ -1007,7 +1062,11 @@ async function nSync() {
     const r = await fetch(g + (g.includes('?') ? '&' : '?') + 'app=relay', { cache: 'no-store' });
     const j = await r.json(); if (!j.ok) throw new Error(j.error || '取り直せませんでした');
     if (!j.notes) throw new Error('置き場が古い版です（連絡のシートがありません）');
-    for (const [k, v] of Object.entries(j.notes)) if (/^\d{4}-\d{2}-\d{2}$/.test(k) && !nQueue['n:' + k] && (!nNotes[k] || (v.at || 0) > (nNotes[k].at || 0))) nNotes[k] = v;
+    for (const [k, v] of Object.entries(j.notes)) {
+      if (k === 'todo') { const td = NS.get('dn-todo', { at: 0, list: [] }); if (!nQueue.t && (v.at || 0) > (td.at || 0)) NS.set('dn-todo', { at: v.at, list: v.list || [] }); continue; }
+      if (/^\d{4}-\d{2}-\d{2}$/.test(k) && !nQueue['n:' + k] && (!nNotes[k] || (v.at || 0) > (nNotes[k].at || 0))) nNotes[k] = v;
+    }
+    nPulled = true;
     NS.set('dn-notes', nNotes);
     if (j.inks) {   // 手書き：置き場の方が新しいものだけ、1つずつ取り寄せる（1回8つまで・見ている日が先）
       const want = Object.keys(j.inks).filter((k) => /^\d{4}-\d{2}-\d{2}(_\d{3,4})?$/.test(k) && !nQueue['i:' + k] && j.inks[k] > ((mInk[k] && mInk[k].at) || 0) && k !== mInkK)
@@ -1022,9 +1081,25 @@ async function nSync() {
   } catch (e) { nErr = navigator.onLine === false ? '電波がありません' : (e.message || 'つながりません'); }
   nSyncing = false;
   if (S.tab === 'note') nRender(); else if (S.tab === 'memo' && !mInkK) mRender();
+  m1Check();
 }
 addEventListener('online', nSync);
 nDrawAbP();
+
+// ===== タスクを足す（2026-12-15 本人 Y1 タスクに一本化・T1 番号は最大＋1をGASが・D1 〆を選ぶ・登録は今日） =====
+function tFri(k) { const w = '日月火水木金土'.indexOf(wd(k)); return addD(k, w <= 5 ? 5 - w : 6); }   // 今週の金曜（土曜なら次の金曜）
+function tAdd(text) {
+  if (!gas() || !LS('k')) { toast('DAYBOOKのつなぎ先（合言葉）が無いので、タスクを足せません'); return; }
+  openSheet('tadd', String(text || '').slice(0, 80));
+}
+// M1：DAYNOTEのやること（終わっていない分）を最初に一覧で聞く。置き場から一度取ってから（取れない端末は手元の分で）
+function m1Check() {
+  if (LS('m1done') || m1Asked || S.sheet || mInkK || !gas() || !LS('k')) return;
+  if (nGas() && !nPulled) return;
+  const td = NS.get('dn-todo', { at: 0, list: [] });
+  if (!(td.list || []).some((x) => !x.done)) { LS('m1done', 1); return; }
+  m1Asked = true; openSheet('m1', '');
+}
 
 // ===== メモ（2026-12-15 DAYNOTEのメモをまとめた・第2段） =====
 // 本人「メモはメモだけのページにしたい」「授業のメモに進度記入欄が欲しい」→S1 授業ごとに区切る・進度は自由な1行・全部おわったら✓・R1 前回を出す
@@ -1246,7 +1321,7 @@ history.replaceState({ tab: 'today' }, '');
 window.__fresh = true;
 render();
 flush().then(() => fetchData()).then(render);
-nSync();
+nSync().then(m1Check);
 setInterval(() => { if (!document.hidden && !S.sheet) render(); }, 60000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) Object.keys(D3POS).forEach((k) => delete D3POS[k]); if (!document.hidden) { if ((S.tab === 'note' || S.tab === 'memo') && !S.sheet && !mInkK && nDay !== nToday() && !(history.state && history.state.nday)) nDay = nToday(); nSync(); flush().then(() => fetchData()).then(() => { if (!S.sheet) render(); }); } });
 if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
