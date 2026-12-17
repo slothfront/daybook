@@ -245,17 +245,17 @@ body.inking{overflow:hidden}
 <div class="wrap" id="note" hidden>
   <div id="nTop"></div>
   <section class="card nc" aria-labelledby="nHAll">
-    <h2 id="nHAll"><b class="tm" id="nT-all"></b>全体の打ち合わせ<span class="chip" id="nCAll">0件</span></h2>
+    <h2 id="nHAll">全体の打ち合わせ<span class="chip" id="nCAll">0件</span></h2>
     <div class="nadd"><textarea id="nInAll" rows="2" placeholder="1件ずつ入れる（改行すると別の件になります）" aria-label="全体の打ち合わせ"></textarea><button type="button" class="nbtn" data-nadd="all">入れる</button></div>
     <ul class="nl" id="nLAll"></ul>
   </section>
   <section class="card nc" aria-labelledby="nHGrade">
-    <h2 id="nHGrade"><b class="tm" id="nT-grade"></b>学年の打ち合わせ<span class="chip" id="nCGrade">0件</span></h2>
+    <h2 id="nHGrade">学年の打ち合わせ<span class="chip" id="nCGrade">0件</span></h2>
     <div class="nadd"><textarea id="nInGrade" rows="2" placeholder="1件ずつ入れる（はじめから「2Bへ」が付きます）" aria-label="学年の打ち合わせ"></textarea><button type="button" class="nbtn" data-nadd="grade">入れる</button></div>
     <ul class="nl" id="nLGrade"></ul>
   </section>
   <section class="card nc" aria-labelledby="nHMsg">
-    <h2 id="nHMsg"><b class="tm" id="nT-shr"></b>2Bへの朝の連絡（Teams）</h2>
+    <h2 id="nHMsg">2Bへの朝の連絡（Teams）</h2>
     <textarea id="nMsg" rows="6" placeholder="「2Bへ」を押した連絡から作れます" aria-label="2Bへの朝の連絡"></textarea>
     <div class="nrow"><button type="button" id="nBuild">「2Bへ」の連絡で作る</button><button type="button" id="nCopy">コピー</button><button type="button" class="go" id="nShare">Teamsへ送る</button></div>
     <div class="nsub">2Bの出欠の連絡<span class="chip" id="nCAb">0人</span></div>
@@ -910,18 +910,12 @@ const nNoteOf = (k, make) => nNotes[k] || (make ? (nNotes[k] = { at: 0, all: [],
 function nSaveNote(k) { const n = nNoteOf(k, true); n.at = Date.now(); NS.set('dn-notes', nNotes); nQueue['n:' + k] = n.at; NS.set('dn-queue', nQueue); nLater(); }
 const nToast = (msg, undo) => toast(msg, undo ? '元に戻す' : '', undo);
 
-// 見出しの時刻＝その日の日課（打合せの始まり＝全体・終わり＝学年・SHR）。日課が無い日（土日・授業なし）は時刻を出さない
-function nTimes(k) {
-  const p = PLANS[planOf(k).plan], its = p ? p.items : [];
-  const mt = its.find((x) => x[0] === '打合せ'), shr = its.find((x) => x[0] === 'SHR');
-  return { all: mt ? mt[1] : '', grade: mt ? mt[2] : '', shr: shr ? shr[1] : '' };
-}
+// 見出しに時刻は出さない（本人 2026-12-18「Daybookのノート時間いらない」）
 function nRender() {
-  const k = nDay, t = nTimes(k), n = nNoteOf(k), isT = k === nToday();
+  const k = nDay, n = nNoteOf(k), isT = k === nToday();
   document.getElementById('nTop').innerHTML = `<div class="top"><div class="big">${Number(k.slice(8))}<span>${Number(k.slice(5, 7))}月 ${wd(k)}曜日</span></div>
     <div class="nnav"><button type="button" data-nday="-1" aria-label="前の日">‹</button><button type="button" data-nday="1" aria-label="次の日">›</button></div></div>
     <div class="meta">${isT ? 'ノート' : k < nToday() ? 'ノート・前の日' : 'ノート・先の日'}${isT ? '' : '　<button type="button" class="chip" data-nday="0">今日へ</button>'}<br><span id="nSt"></span></div>`;
-  for (const [sec, tm] of [['all', t.all], ['grade', t.grade], ['shr', t.shr]]) document.getElementById('nT-' + sec).textContent = tm;
   for (const [sec, lid, cid] of [['all', 'nLAll', 'nCAll'], ['grade', 'nLGrade', 'nCGrade']]) {
     const a = n[sec] || [];
     document.getElementById(cid).textContent = a.length + '件';
