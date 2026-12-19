@@ -131,6 +131,7 @@ button.ev{width:100%;text-align:left}button.ev:active{background:var(--hair)}
 .c-l{background:var(--ac);color:#fff}.c-s{background:#DCE5FF;color:#1B3FB8}.c-c{background:var(--sun);color:#1A1A1A}
 .c-p{background:var(--tx);color:#fff}.c-sh{background:#fff;color:var(--mu);border:1px dashed #9AA8A1}.c-t{background:#fff;color:var(--tx);border:1.5px solid var(--tx)}
 .dn{opacity:.45;text-decoration:line-through}
+.c-k{background:#E6DEFA;color:#4A2F96}.ml.c-k{border-color:#7B5CD6}   /* 可奈さん＝藤（2026-12-19 本人 C1） */
 .c-z{background:#D4EEE5;color:#11634B}.c-z.zd{opacity:.5}.ml.c-z{border-color:#2E9B76}
 .ev .zt{display:inline-block;font-size:10px;font-weight:700;color:#11634B;background:#D4EEE5;border-radius:6px;padding:0 6px;margin-right:6px;vertical-align:1px}
 .legend{display:flex;flex-wrap:wrap;gap:6px;margin:10px 16px 0;font-size:10.5px}
@@ -308,7 +309,7 @@ const PLANS = {
   s45m: { name: '短縮45分（学びあり）', items: [['SHR','8:40','8:45'],['学び','8:45','8:55'],['1限','9:00','9:45'],['2限','9:55','10:40'],['3限','10:50','11:35'],['4限','11:45','12:30'],['昼休み','12:30','13:15'],['5限','13:15','14:00'],['6限','14:10','14:55'],['7限の枠','14:55','15:40'],['SHR','15:40','15:45']] },
   s40: { name: '短縮40分', items: [['SHR','8:40','8:45'],['学び','8:45','8:55'],['1限','9:00','9:40'],['2限','9:50','10:30'],['3限','10:40','11:20'],['4限','11:30','12:10'],['昼休み','12:10','12:55'],['5限','12:55','13:35'],['6限','13:45','14:25'],['7限','14:35','15:25'],['清掃','15:25','15:40'],['SHR','15:40','15:45']] },
 };
-const CAL_LABEL = { task: 'タスク', school: '学校', club: '部活', lesson: '授業', priv: 'プライベート', show: '番組', zen: '瞑想' };
+const CAL_LABEL = { task: 'タスク', school: '学校', club: '部活', lesson: '授業', priv: 'プライベート', kana: '可奈さん', show: '番組', zen: '瞑想' };
 const WD = '日月火水木金土';
 
 // ===== 状態 =====
@@ -444,7 +445,7 @@ function b2Line(date, st) {   // いま2Bは何をしているか
 }
 
 // ===== 表示の切り替え（リスト・3日・月。2026-12-08 本人「月表示、３日間表示も追加して」） =====
-const CAL_CLS = { lesson: 'c-l', school: 'c-s', club: 'c-c', priv: 'c-p', show: 'c-sh', task: 'c-t', zen: 'c-z' };
+const CAL_CLS = { lesson: 'c-l', school: 'c-s', club: 'c-c', priv: 'c-p', kana: 'c-k', show: 'c-sh', task: 'c-t', zen: 'c-z' };
 const TAG = { exam: '考査', ret: '返却', jokan: '常漢', s45: '短縮', s45m: '短縮', s40: '短縮' };
 S.view = LS('view') || 'list'; S.d3 = null; S.mon = null;
 const ranges = LS('rng') || {};   // 「開始_日数」→ { at, days }（読んだ期間の控え）
@@ -514,7 +515,7 @@ function evChip(e, date, i, plain) {
   return `<button class="ec ${CAL_CLS[e.cal] || ''} ${e.doneMark ? 'dn' : ''}" data-evd="${date}" data-evi="${i}">${esc(lab)}</button>`;
 }
 function legend() {
-  return `<div class="legend">${['lesson', 'school', 'club', 'priv', 'zen'].map((c) => `<span class="${CAL_CLS[c]}">${CAL_LABEL[c]}</span>`).join('')}</div>`;
+  return `<div class="legend">${['lesson', 'school', 'club', 'priv', 'kana', 'zen'].map((c) => `<span class="${CAL_CLS[c]}">${CAL_LABEL[c]}</span>`).join('')}</div>`;
 }
 function threeDay() {
   const now = nowD(), tk = ymd(now), from = S.d3 || tk, last = addD(from, 2);
