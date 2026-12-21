@@ -226,6 +226,7 @@ ul.nl li{display:flex;gap:8px;align-items:flex-start;padding:8px 0;border-top:1p
 .mok{flex:none;border:2px solid var(--line);background:#fff;border-radius:14px;padding:6px 10px;font-weight:700;font-size:15px;display:flex;align-items:center;gap:4px}
 .mok span{font-size:11.5px}.mok.on{background:var(--ac);border-color:var(--ac);color:#fff}
 .mles textarea{width:100%;font:inherit;font-size:14.5px;line-height:1.6;background:var(--bg2);border:1.5px solid rgba(19,34,28,.25);border-radius:14px;padding:9px 12px;resize:vertical}
+.mles textarea[data-f="m"]{resize:none;overflow-y:hidden}
 .mles .nrow{margin-top:6px}.mnone{font-size:13.5px;color:var(--mu);margin:6px 4px 14px}
 #inkv{position:fixed;inset:0;z-index:35;background:var(--bg);overflow:auto;padding:calc(10px + env(safe-area-inset-top,0px)) 12px calc(16px + env(safe-area-inset-bottom,0px))}
 body.inking{overflow:hidden}
@@ -1173,7 +1174,27 @@ function mRender(force) {
       <textarea data-f="m" rows="5" placeholder="その日のメモ" aria-label="そのほかのメモ">${esc(n.memo || '')}</textarea>
       <div class="nrow"><button type="button" data-ink="${k}">手書き${oc ? `（${oc}）` : ''}</button></div></section>`;
   mBuilt = k;
+  requestAnimationFrame(mFitAll);
 }
+// メモ欄の高さ（2026-12-21 本人「見えるスペース最初から最大で」→A2・R1）：
+//  授業のメモ＝書いた文が全部見える高さ（打つと伸びる・欄の中はスクロールしない）
+//  そのほか＝それに加えて、はじめの画面で下のタブの手前まで広げる
+function mFit(el) {
+  if (!el || !el.isConnected || !el.offsetParent) return;
+  el.style.height = 'auto';
+  let h = el.scrollHeight + 3;   // 枠（1.5px×2）
+  const sec = el.closest('[data-mk]');
+  if (sec && sec.dataset.mk === 'x') {
+    const r = el.getBoundingClientRect(), tab = document.querySelector('nav.tab');
+    const below = sec.getBoundingClientRect().bottom - r.bottom;   // 手書きの行＋カードの下の余白
+    const avail = innerHeight - (tab ? tab.offsetHeight : 72) - 12 - 24 - below - (r.top + scrollY);
+    h = Math.max(h, Math.floor(avail));
+  }
+  el.style.height = h + 'px';
+}
+function mFitAll() { document.querySelectorAll('#mList textarea[data-f="m"]').forEach(mFit); }
+addEventListener('resize', () => { if (S.tab === 'memo' && !mInkK) mFitAll(); });
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (S.tab === 'memo') mFitAll(); });
 document.getElementById('memo').addEventListener('click', (e) => {
   const b = e.target.closest('[data-nday]');
   if (b) { const v = Number(b.dataset.nday); if (v === 0) { if (nDay !== nToday()) nGoDay(nToday()); } else nGoDay(addD(nDay, v)); return; }
@@ -1196,6 +1217,7 @@ function mSaveField(el) {
 }
 document.getElementById('memo').addEventListener('input', (e) => {
   const el = e.target, sec = el.closest('[data-mk]'); if (!el.dataset.f || !sec) return;
+  if (el.dataset.f === 'm') mFit(el);
   const id = sec.dataset.mk + el.dataset.f;
   clearTimeout(mTimers[id]); mTimers[id] = setTimeout(() => { delete mTimers[id]; mSaveField(el); }, 600);
 });
